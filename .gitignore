@@ -53,3 +53,12 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# --- carregador-VE ---
+# Material de apoio grande (normas/artigos): fica só local
+docs/*.zip
+# PlatformIO / Arduino
+.pio/
+build/
+# Ferramentas binárias locais (ex.: DevSandbox.UI.exe — baixar da Release)
+ferramentas/
