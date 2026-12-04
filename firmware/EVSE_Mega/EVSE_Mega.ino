@@ -16,6 +16,7 @@
 //   painel.*                  dados compartilhados (mutex)
 //   encoder.*, persistencia.* encoder PEC11R e EEPROM
 //   comandos.*                Serial (USB) e Serial1 (BT, só com USAR_BLUETOOTH 1)
+//   saida_serial.*            TX das UARTs por polling do UDRE (SimulIDE + FreeRTOS)
 //   tarefas.*                 tasks leitura / controle / comunicação
 //   lcd_colega.cpp            LCD do colega, todo comentado
 //
@@ -43,11 +44,12 @@
 #include "encoder.h"
 #include "comandos.h"
 #include "tarefas.h"
+#include "saida_serial.h"
 
 static void parar_com_erro(const __FlashStringHelper *mensagem) {
   rele_definir(false);
   cp_pwm_aplicar(MODO_CP_MENOS_12V, 0.0f);
-  Serial.println(mensagem);
+  SaidaUsb.println(mensagem);
   for (;;) {}
 }
 
@@ -79,13 +81,13 @@ void setup() {
   painel_publicar_medicoes(&calibracao);
   encoder_iniciar();
 
-  Serial.println(F("=================================================="));
-  Serial.println(F("  EVSE MEGA - IEC 61851-1 modo 3 (FreeRTOS)"));
-  Serial.println(F("=================================================="));
-  Serial.print(F("  Vref ADC: ")); Serial.print(calibracao.volts_por_contagem * 1023.0f, 3);
-  Serial.println(calibracao.vref_ok ? F(" V (TL431 OK)") : F(" V (TL431 fora; nominal)"));
-  Serial.print(F("  I_evse: ")); Serial.print(i_evse, 0); Serial.println(F(" A"));
-  comandos_anunciar(Serial);
+  SaidaUsb.println(F("=================================================="));
+  SaidaUsb.println(F("  EVSE MEGA - IEC 61851-1 modo 3 (FreeRTOS)"));
+  SaidaUsb.println(F("=================================================="));
+  SaidaUsb.print(F("  Vref ADC: ")); SaidaUsb.print(calibracao.volts_por_contagem * 1023.0f, 3);
+  SaidaUsb.println(calibracao.vref_ok ? F(" V (TL431 OK)") : F(" V (TL431 fora; nominal)"));
+  SaidaUsb.print(F("  I_evse: ")); SaidaUsb.print(i_evse, 0); SaidaUsb.println(F(" A"));
+  comandos_anunciar(SaidaUsb);
 
   if (!tarefas_criar()) parar_com_erro(F("ERRO: sem heap para as tasks"));
   // O scheduler do Arduino_FreeRTOS inicia ao sair do setup().

@@ -1,5 +1,6 @@
 // ============================================================================
 // comandos.cpp — SET_I / STATUS no Serial e no Serial1, encoder e eventos.
+// Saída por polling (saida_serial.h); recepção pela HardwareSerial.
 // Sem String: textos em F() (flash) e buffers estáticos.
 // ============================================================================
 #include "comandos.h"
@@ -9,6 +10,7 @@
 #include "encoder.h"
 #include "tarefas.h"
 #include "config.h"
+#include "saida_serial.h"
 
 static BufferLinha linha_usb;
 #if USAR_BLUETOOTH
@@ -139,11 +141,12 @@ static void executar(Print &p, const BufferLinha *b) {
   }
 }
 
-static void atender(Stream &porta, BufferLinha *b) {
-  while (porta.available() > 0) {
-    const char c = (char)porta.read();
+// Lê da HardwareSerial e responde pela saída por polling (saida_serial.h).
+static void atender(Stream &entrada, Print &saida, BufferLinha *b) {
+  while (entrada.available() > 0) {
+    const char c = (char)entrada.read();
     if (!linha_adicionar(b, c)) continue;
-    executar(porta, b);
+    executar(saida, b);
     linha_iniciar(b);
   }
 }
@@ -162,9 +165,9 @@ void comandos_iniciar() {
 }
 
 void comandos_atender_portas() {
-  atender(Serial, &linha_usb);
+  atender(Serial, SaidaUsb, &linha_usb);
 #if USAR_BLUETOOTH
-  atender(Serial1, &linha_bt);
+  atender(Serial1, SaidaBt, &linha_bt);
 #endif
 }
 
@@ -176,16 +179,16 @@ void comandos_atender_encoder(uint32_t agora_ms) {
     if (nova < I_EVSE_MINIMA) nova = I_EVSE_MINIMA;
     if (nova > I_EVSE_MAXIMA) nova = I_EVSE_MAXIMA;
     painel_definir_i_evse((float)nova);
-    Serial.print(F("[ENC] I_evse = ")); Serial.print(nova);
-    Serial.println(F(" A (aperte o botao para gravar)"));
+    SaidaUsb.print(F("[ENC] I_evse = ")); SaidaUsb.print(nova);
+    SaidaUsb.println(F(" A (aperte o botao para gravar)"));
   }
   if (encoder_botao_pressionado(agora_ms)) {
     const uint8_t atual = (uint8_t)(painel_i_evse() + 0.5f);
-    definir_corrente(Serial, atual);
+    definir_corrente(SaidaUsb, atual);
   }
   if (encoder_botao_segurado(agora_ms, TEMPO_BOTAO_REARME_MS)) {
     painel_pedir_rearme();
-    Serial.println(F("[ENC] Botao segurado 3 s: rearme solicitado"));
+    SaidaUsb.println(F("[ENC] Botao segurado 3 s: rearme solicitado"));
   }
 }
 
@@ -200,9 +203,9 @@ void comandos_relatar_eventos() {
   ultimo_relatado = atual;
   relatou_algum = true;
 #if USAR_BLUETOOTH
-  Print *portas[] = {&Serial, &Serial1};
+  Print *portas[] = {&SaidaUsb, &SaidaBt};
 #else
-  Print *portas[] = {&Serial};
+  Print *portas[] = {&SaidaUsb};
 #endif
   for (uint8_t i = 0; i < sizeof(portas) / sizeof(portas[0]); i++) {
     Print &p = *portas[i];

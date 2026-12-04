@@ -67,7 +67,12 @@ const uint32_t JANELA_RMS_US   = 33333;     // ~2 ciclos de 60 Hz
 // Burden: R36/R41 470 R // trimpot R34/R39 10k = 448,9 R
 const float R_BURDEN           = 448.9f;
 // PENDENTE: confirmar modelo/relação do TC (decisão do usuário: fica para depois)
-const float RELACAO_TC_IFASE   = 1000.0f;
+// ACHADO (simulação 2026-12-03): com 1000:1 e 448,9 R o A1 satura em ~3,9 A RMS
+// (2,5 V de pico sobre o offset), incompatível com 6-63 A: precisa outro TC/burden.
+// A simulação no SimulIDE compila com -DRELACAO_TC_IFASE=4000 (só o .hex da simulação).
+#ifndef RELACAO_TC_IFASE
+#define RELACAO_TC_IFASE 1000.0f
+#endif
 // PENDENTE: confirmar modelo/relação do TC (decisão do usuário: fica para depois)
 const float RELACAO_TC_IDIFF   = 1000.0f;
 // IDIFF: com TC 1000:1 e 448,9 R, 30 mA de fuga = ~4 contagens do ADC.

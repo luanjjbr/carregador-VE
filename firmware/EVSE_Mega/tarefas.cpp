@@ -20,7 +20,11 @@
 
 // Stacks em bytes (StackType_t = uint8_t no port AVR). Folga conferida no
 // STATUS por uxTaskGetStackHighWaterMark.
-static const uint16_t STACK_TAREFA[TOTAL_TAREFAS] = {256, 256, 320};
+// Comunicação 320 -> 512 (simulação 2026-12-03): no SimulIDE, com 320 a task
+// parava no meio da 1ª linha de evento, embora o STATUS indique ~200 bytes
+// livres; com 512 (e 768) roda normal. Causa raiz não isolada (ver
+// simulacao/EVSE/GUIA_SIMULACAO_EVSE.md). Sobra RAM (~7,3 KB livres).
+static const uint16_t STACK_TAREFA[TOTAL_TAREFAS] = {256, 256, 512};
 static TaskHandle_t handle_tarefa[TOTAL_TAREFAS] = {NULL, NULL, NULL};
 
 static void tarefa_leitura(void *parametro) {

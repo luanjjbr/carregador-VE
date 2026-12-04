@@ -1,0 +1,618 @@
+<circuit version="1.1.0-SR2" rev="260312" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="1">
+<item itemtype="Subcircuit" CircId="Mega-1" mainComp="false" Show_id="true" Show_Val="false" Pos="0,0" rotation="0" hflip="1" vflip="1" label="Mega VEICULO (firmware/Bancada) COM1" idLabPos="40,-40" labelrot="0" valLabPos="0,0" valLabRot="0" Logic_Symbol="false">
+<mainCompProps MainCompId="mega2560-63" Frequency="16 MHz" Program="../../../firmware/Bancada/.pio/build/megaatmega2560/firmware.hex" Auto_Load="true" saveEepr="true" MainMcu="false" SerialMon="-1" />
+</item>
+<item itemtype="SerialPort" CircId="SerialPort-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-200,-200" rotation="0" hflip="1" vflip="1" label="BANCADA_COM1" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="true" Port="COM1" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
+<item itemtype="Ground" CircId="Ground-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-40,272" rotation="0" hflip="1" vflip="1" label="Ground-1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-M4" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,152" rotation="0" hflip="1" vflip="1" label="T-M4" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D4" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M5" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,160" rotation="0" hflip="1" vflip="1" label="T-M5" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D5" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M6" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,168" rotation="0" hflip="1" vflip="1" label="T-M6" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D6" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M7" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,176" rotation="0" hflip="1" vflip="1" label="T-M7" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D7" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M8" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,192" rotation="0" hflip="1" vflip="1" label="T-M8" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D8" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M9" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,200" rotation="0" hflip="1" vflip="1" label="T-M9" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D9" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M13" mainComp="false" Show_id="false" Show_Val="false" Pos="-40,232" rotation="0" hflip="1" vflip="1" label="T-M13" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D13" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M30" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-8" rotation="180" hflip="1" vflip="1" label="T-M30" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D30" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M31" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-16" rotation="180" hflip="1" vflip="1" label="T-M31" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D31" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M28" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-24" rotation="180" hflip="1" vflip="1" label="T-M28" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D28" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M29" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-32" rotation="180" hflip="1" vflip="1" label="T-M29" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D29" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M26" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-40" rotation="180" hflip="1" vflip="1" label="T-M26" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D26" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M27" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-48" rotation="180" hflip="1" vflip="1" label="T-M27" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D27" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M24" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-56" rotation="180" hflip="1" vflip="1" label="T-M24" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D24" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M25" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-64" rotation="180" hflip="1" vflip="1" label="T-M25" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D25" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M22" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-72" rotation="180" hflip="1" vflip="1" label="T-M22" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D22" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-M23" mainComp="false" Show_id="false" Show_Val="false" Pos="200,-80" rotation="180" hflip="1" vflip="1" label="T-M23" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D23" IsBus="false" />
+<item itemtype="LedBar" CircId="LedBar-PP" mainComp="false" Show_id="true" Show_Val="false" Pos="-340,40" rotation="-90" hflip="1" vflip="1" label="PP_STATUS D4..D9 + D13" idLabPos="-16,-44" labelrot="0" valLabPos="-16,-56" valLabRot="0" Color="Yellow" Size="8 _Leds" Grounded="true" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="100 Ω" />
+<item itemtype="Tunnel" CircId="T-L4" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,72" rotation="0" hflip="1" vflip="1" label="T-L4" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D4" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L5" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,80" rotation="0" hflip="1" vflip="1" label="T-L5" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D5" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L6" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,88" rotation="0" hflip="1" vflip="1" label="T-L6" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D6" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L7" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,96" rotation="0" hflip="1" vflip="1" label="T-L7" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D7" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L8" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,104" rotation="0" hflip="1" vflip="1" label="T-L8" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D8" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L9" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,112" rotation="0" hflip="1" vflip="1" label="T-L9" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D9" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-L13" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,128" rotation="0" hflip="1" vflip="1" label="T-L13" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D13" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1060,360" rotation="90" hflip="1" vflip="1" label="R13 4k7" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="4.7 kΩ" />
+<item itemtype="Mosfet" CircId="Q-PP0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1068,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D4)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1060,456" rotation="0" hflip="1" vflip="1" label="G-PPs0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1108,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1088,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg0" mainComp="false" Show_id="true" Show_Val="false" Pos="-1088,496" rotation="0" hflip="1" vflip="1" label="G-PPg0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP4" mainComp="false" Show_id="false" Show_Val="false" Pos="-1132,408" rotation="0" hflip="1" vflip="1" label="T-PP4" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D4" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP1" mainComp="false" Show_id="true" Show_Val="false" Pos="-932,360" rotation="90" hflip="1" vflip="1" label="R14 1500" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="1.5 kΩ" />
+<item itemtype="Mosfet" CircId="Q-PP1" mainComp="false" Show_id="true" Show_Val="false" Pos="-940,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D5)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs1" mainComp="false" Show_id="true" Show_Val="false" Pos="-932,456" rotation="0" hflip="1" vflip="1" label="G-PPs1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP1" mainComp="false" Show_id="true" Show_Val="false" Pos="-980,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP1" mainComp="false" Show_id="true" Show_Val="false" Pos="-960,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg1" mainComp="false" Show_id="true" Show_Val="false" Pos="-960,496" rotation="0" hflip="1" vflip="1" label="G-PPg1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP5" mainComp="false" Show_id="false" Show_Val="false" Pos="-1004,408" rotation="0" hflip="1" vflip="1" label="T-PP5" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D5" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP2" mainComp="false" Show_id="true" Show_Val="false" Pos="-804,360" rotation="90" hflip="1" vflip="1" label="R17 680" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="680 Ω" />
+<item itemtype="Mosfet" CircId="Q-PP2" mainComp="false" Show_id="true" Show_Val="false" Pos="-812,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D6)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs2" mainComp="false" Show_id="true" Show_Val="false" Pos="-804,456" rotation="0" hflip="1" vflip="1" label="G-PPs2" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP2" mainComp="false" Show_id="true" Show_Val="false" Pos="-852,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP2" mainComp="false" Show_id="true" Show_Val="false" Pos="-832,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg2" mainComp="false" Show_id="true" Show_Val="false" Pos="-832,496" rotation="0" hflip="1" vflip="1" label="G-PPg2" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP6" mainComp="false" Show_id="false" Show_Val="false" Pos="-876,408" rotation="0" hflip="1" vflip="1" label="T-PP6" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D6" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP3" mainComp="false" Show_id="true" Show_Val="false" Pos="-676,360" rotation="90" hflip="1" vflip="1" label="R22 220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Mosfet" CircId="Q-PP3" mainComp="false" Show_id="true" Show_Val="false" Pos="-684,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D7)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs3" mainComp="false" Show_id="true" Show_Val="false" Pos="-676,456" rotation="0" hflip="1" vflip="1" label="G-PPs3" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP3" mainComp="false" Show_id="true" Show_Val="false" Pos="-724,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP3" mainComp="false" Show_id="true" Show_Val="false" Pos="-704,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg3" mainComp="false" Show_id="true" Show_Val="false" Pos="-704,496" rotation="0" hflip="1" vflip="1" label="G-PPg3" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP7" mainComp="false" Show_id="false" Show_Val="false" Pos="-748,408" rotation="0" hflip="1" vflip="1" label="T-PP7" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D7" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP4" mainComp="false" Show_id="true" Show_Val="false" Pos="-548,360" rotation="90" hflip="1" vflip="1" label="R25 100" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="100 Ω" />
+<item itemtype="Mosfet" CircId="Q-PP4" mainComp="false" Show_id="true" Show_Val="false" Pos="-556,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D8)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs4" mainComp="false" Show_id="true" Show_Val="false" Pos="-548,456" rotation="0" hflip="1" vflip="1" label="G-PPs4" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP4" mainComp="false" Show_id="true" Show_Val="false" Pos="-596,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP4" mainComp="false" Show_id="true" Show_Val="false" Pos="-576,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg4" mainComp="false" Show_id="true" Show_Val="false" Pos="-576,496" rotation="0" hflip="1" vflip="1" label="G-PPg4" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP8" mainComp="false" Show_id="false" Show_Val="false" Pos="-620,408" rotation="0" hflip="1" vflip="1" label="T-PP8" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D8" IsBus="false" />
+<item itemtype="Resistor" CircId="R-PP5" mainComp="false" Show_id="true" Show_Val="false" Pos="-420,360" rotation="90" hflip="1" vflip="1" label="R26 47" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="47 Ω" />
+<item itemtype="Mosfet" CircId="Q-PP5" mainComp="false" Show_id="true" Show_Val="false" Pos="-428,408" rotation="0" hflip="1" vflip="1" label="Q 2N7002 (D9)" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" P_Channel="false" Depletion="false" RDSon="2 Ω" Threshold="2 V" />
+<item itemtype="Ground" CircId="G-PPs5" mainComp="false" Show_id="true" Show_Val="false" Pos="-420,456" rotation="0" hflip="1" vflip="1" label="G-PPs5" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Resistor" CircId="RG-PP5" mainComp="false" Show_id="true" Show_Val="false" Pos="-468,408" rotation="0" hflip="1" vflip="1" label="220" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="220 Ω" />
+<item itemtype="Resistor" CircId="RPD-PP5" mainComp="false" Show_id="true" Show_Val="false" Pos="-448,448" rotation="90" hflip="1" vflip="1" label="10k" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 kΩ" />
+<item itemtype="Ground" CircId="G-PPg5" mainComp="false" Show_id="true" Show_Val="false" Pos="-448,496" rotation="0" hflip="1" vflip="1" label="G-PPg5" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-PP9" mainComp="false" Show_id="false" Show_Val="false" Pos="-492,408" rotation="0" hflip="1" vflip="1" label="T-PP9" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D9" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-PP-osc" mainComp="false" Show_id="false" Show_Val="false" Pos="-404,280" rotation="90" hflip="1" vflip="1" label="T-PP-osc" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="PP" IsBus="false" />
+<item itemtype="Voltimeter" CircId="V-PP" mainComp="false" Show_id="true" Show_Val="false" Pos="-1124,272" rotation="0" hflip="1" vflip="1" label="V_PP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Ground" CircId="G-VPP" mainComp="false" Show_id="true" Show_Val="false" Pos="-1116,328" rotation="0" hflip="1" vflip="1" label="G-VPP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Diode" CircId="D11" mainComp="false" Show_id="true" Show_Val="false" Pos="544,-440" rotation="0" hflip="1" vflip="1" label="D11 1N4148" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Model="Diode Default" Threshold="0.528862 V" MaxCurrent="1 A" Resistance="0.6 Ω" BrkDownV="0 V" SatCurrent="1328.05 nA" EmCoef="2" />
+<item itemtype="Tunnel" CircId="T-CPV0" mainComp="false" Show_id="false" Show_Val="false" Pos="600,-440" rotation="180" hflip="1" vflip="1" label="T-CPV0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CPV" IsBus="false" />
+<item itemtype="Voltimeter" CircId="V-CP" mainComp="false" Show_id="true" Show_Val="false" Pos="560,-344" rotation="0" hflip="1" vflip="1" label="V_CP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Ground" CircId="G-VCP" mainComp="false" Show_id="true" Show_Val="false" Pos="568,-296" rotation="0" hflip="1" vflip="1" label="G-VCP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-CP0" mainComp="false" Show_id="false" Show_Val="false" Pos="456,-328" rotation="0" hflip="1" vflip="1" label="T-CP0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CP" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-760-topo" mainComp="false" Show_id="false" Show_Val="false" Pos="784,-440" rotation="180" hflip="1" vflip="1" label="T-760-topo" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CPV" IsBus="false" />
+<item itemtype="Resistor" CircId="R30" mainComp="false" Show_id="true" Show_Val="false" Pos="760,-408" rotation="90" hflip="1" vflip="1" label="R30 1870" idLabPos="-19.0972,5.12411" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="1.87 kΩ" />
+<item itemtype="Tunnel" CircId="T-N-760-0" mainComp="false" Show_id="false" Show_Val="false" Pos="728,-380" rotation="0" hflip="1" vflip="1" label="T-N-760-0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="B_NOM" IsBus="false" />
+<item itemtype="Resistor" CircId="R31" mainComp="false" Show_id="true" Show_Val="false" Pos="760,-340" rotation="90" hflip="1" vflip="1" label="R31 910" idLabPos="-14.8187,5.12411" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="910 Ω" />
+<item itemtype="Resistor" CircId="R32" mainComp="false" Show_id="true" Show_Val="false" Pos="760,-296" rotation="90" hflip="1" vflip="1" label="R32 10" idLabPos="-11.3959,5.69458" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 Ω" />
+<item itemtype="Tunnel" CircId="T-N-760-1" mainComp="false" Show_id="false" Show_Val="false" Pos="720,-264" rotation="0" hflip="1" vflip="1" label="T-N-760-1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="B_INF" IsBus="false" />
+<item itemtype="Resistor" CircId="R33" mainComp="false" Show_id="true" Show_Val="false" Pos="760,-228" rotation="90" hflip="1" vflip="1" label="R33 1k8" idLabPos="-14.6932,10.8745" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="1.8 kΩ" />
+<item itemtype="Resistor" CircId="R34" mainComp="false" Show_id="true" Show_Val="false" Pos="760,-160" rotation="90" hflip="1" vflip="1" label="R34 20" idLabPos="-12.9476,5.63755" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="20 Ω" />
+<item itemtype="Tunnel" CircId="T-760-base" mainComp="false" Show_id="false" Show_Val="false" Pos="788,-92" rotation="180" hflip="1" vflip="1" label="T-760-base" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="RET" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-960-topo" mainComp="false" Show_id="false" Show_Val="false" Pos="984,-440" rotation="180" hflip="1" vflip="1" label="T-960-topo" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CT" IsBus="false" />
+<item itemtype="Resistor" CircId="R41" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-408" rotation="90" hflip="1" vflip="1" label="R41 2" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="2 Ω" />
+<item itemtype="Resistor" CircId="R40" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-368" rotation="90" hflip="1" vflip="1" label="R40 30" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="30 Ω" />
+<item itemtype="Resistor" CircId="R39" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-328" rotation="90" hflip="1" vflip="1" label="R39 390" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="390 Ω" />
+<item itemtype="Tunnel" CircId="T-N-960-0" mainComp="false" Show_id="false" Show_Val="false" Pos="928,-300" rotation="0" hflip="1" vflip="1" label="T-N-960-0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="C_NOM" IsBus="false" />
+<item itemtype="Resistor" CircId="R38" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-280" rotation="90" hflip="1" vflip="1" label="R38 390" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="390 Ω" />
+<item itemtype="Resistor" CircId="R37" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-240" rotation="90" hflip="1" vflip="1" label="R37 2" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="2 Ω" />
+<item itemtype="Tunnel" CircId="T-N-960-1" mainComp="false" Show_id="false" Show_Val="false" Pos="928,-212" rotation="0" hflip="1" vflip="1" label="T-N-960-1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="C_INF" IsBus="false" />
+<item itemtype="Resistor" CircId="R35" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-192" rotation="90" hflip="1" vflip="1" label="R35 820" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="820 Ω" />
+<item itemtype="Resistor" CircId="R36" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-152" rotation="90" hflip="1" vflip="1" label="R36 75" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="75 Ω" />
+<item itemtype="Resistor" CircId="R42" mainComp="false" Show_id="true" Show_Val="false" Pos="960,-112" rotation="90" hflip="1" vflip="1" label="R42 13" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="13 Ω" />
+<item itemtype="Resistor" CircId="R43" mainComp="false" Show_id="true" Show_Val="false" Pos="960,44" rotation="90" hflip="1" vflip="1" label="R43 1" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="1 Ω" />
+<item itemtype="Tunnel" CircId="T-960-base" mainComp="false" Show_id="false" Show_Val="false" Pos="980,88" rotation="180" hflip="1" vflip="1" label="T-960-base" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="RET" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-1160-topo" mainComp="false" Show_id="false" Show_Val="false" Pos="1184,-440" rotation="180" hflip="1" vflip="1" label="T-1160-topo" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="DT" IsBus="false" />
+<item itemtype="Resistor" CircId="R48" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-408" rotation="90" hflip="1" vflip="1" label="R48 160" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="160 Ω" />
+<item itemtype="Resistor" CircId="R49" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-368" rotation="90" hflip="1" vflip="1" label="R49 10" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 Ω" />
+<item itemtype="Resistor" CircId="R50" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-328" rotation="90" hflip="1" vflip="1" label="R50 3" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="3 Ω" />
+<item itemtype="Resistor" CircId="R45" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-288" rotation="90" hflip="1" vflip="1" label="R45 3" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="3 Ω" />
+<item itemtype="Resistor" CircId="R46" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-248" rotation="90" hflip="1" vflip="1" label="R46 2" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="2 Ω" />
+<item itemtype="Tunnel" CircId="T-N-1160-0" mainComp="false" Show_id="false" Show_Val="false" Pos="1128,-220" rotation="0" hflip="1" vflip="1" label="T-N-1160-0" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D_NOM" IsBus="false" />
+<item itemtype="Resistor" CircId="R51" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-200" rotation="90" hflip="1" vflip="1" label="R51 130" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="130 Ω" />
+<item itemtype="Tunnel" CircId="T-N-1160-1" mainComp="false" Show_id="false" Show_Val="false" Pos="1128,-172" rotation="0" hflip="1" vflip="1" label="T-N-1160-1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D_INF" IsBus="false" />
+<item itemtype="Resistor" CircId="R47" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-152" rotation="90" hflip="1" vflip="1" label="R47 130" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="130 Ω" />
+<item itemtype="Resistor" CircId="R44" mainComp="false" Show_id="true" Show_Val="false" Pos="1160,-112" rotation="90" hflip="1" vflip="1" label="R44 10" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="10 Ω" />
+<item itemtype="Tunnel" CircId="T-1160-base" mainComp="false" Show_id="false" Show_Val="false" Pos="1184,-80" rotation="180" hflip="1" vflip="1" label="T-1160-base" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="RET" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-1360-topo" mainComp="false" Show_id="false" Show_Val="false" Pos="1384,-440" rotation="180" hflip="1" vflip="1" label="T-1360-topo" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="FALHA" IsBus="false" />
+<item itemtype="Resistor" CircId="R29" mainComp="false" Show_id="true" Show_Val="false" Pos="1360,-408" rotation="90" hflip="1" vflip="1" label="R29 120" idLabPos="8,-6" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="120 Ω" />
+<item itemtype="Tunnel" CircId="T-1360-base" mainComp="false" Show_id="false" Show_Val="false" Pos="1384,-376" rotation="180" hflip="1" vflip="1" label="T-1360-base" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="RET" IsBus="false" />
+<item itemtype="Oscope" CircId="Oscope-1" mainComp="false" Show_id="true" Show_Val="false" Pos="400,-150" rotation="0" hflip="1" vflip="1" label="Osciloscopio CH1=PP CH2=CP" idLabPos="-90,-100" labelrot="0" valLabPos="-16,20" valLabRot="0" Basic_X="135 _px" Basic_Y="135 _px" BufferSize="600000" connectGnd="true" InputImped="10 MΩ" TimDiv="22096167300" TimPos="63344312236,63344312236,63344312236,63344312236," VolDiv="1.05048,1.05048,1.05048,1.05048," Tunnels=",,,," Trigger="1" Filter="0.1 V" AutoSC="4" Tracks="2" HideCh="false,false,false,false," VolPos="-0.388679,-0.388679,-0.388679,-0.388679," />
+<item itemtype="Tunnel" CircId="T-OSC-PP" mainComp="false" Show_id="false" Show_Val="false" Pos="280,-198" rotation="0" hflip="1" vflip="1" label="T-OSC-PP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="PP" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-OSC-CP" mainComp="false" Show_id="false" Show_Val="false" Pos="280,-166" rotation="0" hflip="1" vflip="1" label="T-OSC-CP" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CP" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY6" mainComp="false" Show_id="true" Show_Val="false" Pos="480,200" rotation="0" hflip="1" vflip="1" label="RLY6 D30 K_PE (S7)" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY6-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="440,200" rotation="0" hflip="1" vflip="1" label="T-RLY6-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D30" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY6-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="512,216" rotation="0" hflip="1" vflip="1" label="G-RLY6-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY6-c" mainComp="false" Show_id="false" Show_Val="false" Pos="440,184" rotation="0" hflip="1" vflip="1" label="T-RLY6-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="RET" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY6-pe" mainComp="false" Show_id="true" Show_Val="false" Pos="528,200" rotation="0" hflip="1" vflip="1" label="G-RLY6-pe" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="RelaySPST" CircId="RLY1" mainComp="false" Show_id="true" Show_Val="false" Pos="680,200" rotation="0" hflip="1" vflip="1" label="RLY1 D31 K_FALHA (S8)" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY1-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="640,200" rotation="0" hflip="1" vflip="1" label="T-RLY1-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D31" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY1-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="712,216" rotation="0" hflip="1" vflip="1" label="G-RLY1-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY1-c" mainComp="false" Show_id="false" Show_Val="false" Pos="640,184" rotation="0" hflip="1" vflip="1" label="T-RLY1-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CP" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY1-no" mainComp="false" Show_id="false" Show_Val="false" Pos="736,184" rotation="180" hflip="1" vflip="1" label="T-RLY1-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="FALHA" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY7" mainComp="false" Show_id="true" Show_Val="false" Pos="880,200" rotation="0" hflip="1" vflip="1" label="RLY7 D29 K_B_EN" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY7-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="840,200" rotation="0" hflip="1" vflip="1" label="T-RLY7-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D29" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY7-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="912,216" rotation="0" hflip="1" vflip="1" label="G-RLY7-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY7-c" mainComp="false" Show_id="false" Show_Val="false" Pos="840,184" rotation="0" hflip="1" vflip="1" label="T-RLY7-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CPV" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY7-no" mainComp="false" Show_id="false" Show_Val="false" Pos="936,184" rotation="180" hflip="1" vflip="1" label="T-RLY7-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="BSEL" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY2" mainComp="false" Show_id="true" Show_Val="false" Pos="1080,200" rotation="0" hflip="1" vflip="1" label="RLY2 D28 K_B_SEL" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="true" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY2-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="1040,200" rotation="0" hflip="1" vflip="1" label="T-RLY2-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D28" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY2-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="1112,216" rotation="0" hflip="1" vflip="1" label="G-RLY2-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY2-c" mainComp="false" Show_id="false" Show_Val="false" Pos="1040,184" rotation="0" hflip="1" vflip="1" label="T-RLY2-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="BSEL" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY2-no" mainComp="false" Show_id="false" Show_Val="false" Pos="1136,184" rotation="180" hflip="1" vflip="1" label="T-RLY2-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="B_INF" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY2-nc" mainComp="false" Show_id="false" Show_Val="false" Pos="1136,160" rotation="180" hflip="1" vflip="1" label="T-RLY2-nc" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="B_NOM" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY5" mainComp="false" Show_id="true" Show_Val="false" Pos="1280,200" rotation="0" hflip="1" vflip="1" label="RLY5 D27 K_CD_EN" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY5-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="1240,200" rotation="0" hflip="1" vflip="1" label="T-RLY5-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D27" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY5-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="1312,216" rotation="0" hflip="1" vflip="1" label="G-RLY5-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY5-c" mainComp="false" Show_id="false" Show_Val="false" Pos="1240,184" rotation="0" hflip="1" vflip="1" label="T-RLY5-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CPV" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY5-no" mainComp="false" Show_id="false" Show_Val="false" Pos="1336,184" rotation="180" hflip="1" vflip="1" label="T-RLY5-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CDC" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY8" mainComp="false" Show_id="true" Show_Val="false" Pos="480,328" rotation="0" hflip="1" vflip="1" label="RLY8 D26 K_CD_SEL" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="true" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY8-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="440,328" rotation="0" hflip="1" vflip="1" label="T-RLY8-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D26" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY8-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="512,344" rotation="0" hflip="1" vflip="1" label="G-RLY8-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY8-c" mainComp="false" Show_id="false" Show_Val="false" Pos="440,312" rotation="0" hflip="1" vflip="1" label="T-RLY8-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CDC" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY8-no" mainComp="false" Show_id="false" Show_Val="false" Pos="536,312" rotation="180" hflip="1" vflip="1" label="T-RLY8-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="DT" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY8-nc" mainComp="false" Show_id="false" Show_Val="false" Pos="536,288" rotation="180" hflip="1" vflip="1" label="T-RLY8-nc" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CT" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY3" mainComp="false" Show_id="true" Show_Val="false" Pos="680,328" rotation="0" hflip="1" vflip="1" label="RLY3 D25 K_C_EN" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY3-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="640,328" rotation="0" hflip="1" vflip="1" label="T-RLY3-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D25" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY3-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="712,344" rotation="0" hflip="1" vflip="1" label="G-RLY3-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY3-c" mainComp="false" Show_id="false" Show_Val="false" Pos="640,312" rotation="0" hflip="1" vflip="1" label="T-RLY3-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CT" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY3-no" mainComp="false" Show_id="false" Show_Val="false" Pos="736,312" rotation="180" hflip="1" vflip="1" label="T-RLY3-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CSEL" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY4" mainComp="false" Show_id="true" Show_Val="false" Pos="880,328" rotation="0" hflip="1" vflip="1" label="RLY4 D24 K_C_SEL" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="true" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY4-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="840,328" rotation="0" hflip="1" vflip="1" label="T-RLY4-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D24" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY4-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="912,344" rotation="0" hflip="1" vflip="1" label="G-RLY4-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY4-c" mainComp="false" Show_id="false" Show_Val="false" Pos="840,312" rotation="0" hflip="1" vflip="1" label="T-RLY4-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="CSEL" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY4-no" mainComp="false" Show_id="false" Show_Val="false" Pos="936,312" rotation="180" hflip="1" vflip="1" label="T-RLY4-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="C_INF" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY4-nc" mainComp="false" Show_id="false" Show_Val="false" Pos="936,288" rotation="180" hflip="1" vflip="1" label="T-RLY4-nc" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="C_NOM" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY9" mainComp="false" Show_id="true" Show_Val="false" Pos="1080,328" rotation="0" hflip="1" vflip="1" label="RLY9 D23 K_D_EN" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY9-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="1040,328" rotation="0" hflip="1" vflip="1" label="T-RLY9-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D23" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY9-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="1112,344" rotation="0" hflip="1" vflip="1" label="G-RLY9-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY9-c" mainComp="false" Show_id="false" Show_Val="false" Pos="1040,312" rotation="0" hflip="1" vflip="1" label="T-RLY9-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="DT" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY9-no" mainComp="false" Show_id="false" Show_Val="false" Pos="1136,312" rotation="180" hflip="1" vflip="1" label="T-RLY9-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="DSEL" IsBus="false" />
+<item itemtype="RelaySPST" CircId="RLY10" mainComp="false" Show_id="true" Show_Val="false" Pos="1280,328" rotation="0" hflip="1" vflip="1" label="RLY10 D22 K_D_SEL" idLabPos="-40,24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="true" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="T-RLY10-bob" mainComp="false" Show_id="false" Show_Val="false" Pos="1240,328" rotation="0" hflip="1" vflip="1" label="T-RLY10-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D22" IsBus="false" />
+<item itemtype="Ground" CircId="G-RLY10-bob" mainComp="false" Show_id="true" Show_Val="false" Pos="1312,344" rotation="0" hflip="1" vflip="1" label="G-RLY10-bob" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+<item itemtype="Tunnel" CircId="T-RLY10-c" mainComp="false" Show_id="false" Show_Val="false" Pos="1240,312" rotation="0" hflip="1" vflip="1" label="T-RLY10-c" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="DSEL" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY10-no" mainComp="false" Show_id="false" Show_Val="false" Pos="1336,312" rotation="180" hflip="1" vflip="1" label="T-RLY10-no" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D_INF" IsBus="false" />
+<item itemtype="Tunnel" CircId="T-RLY10-nc" mainComp="false" Show_id="false" Show_Val="false" Pos="1336,288" rotation="180" hflip="1" vflip="1" label="T-RLY10-nc" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D_NOM" IsBus="false" />
+<item itemtype="Node" CircId="N-PP0" mainComp="false" Pos="-1060,320" />
+<item itemtype="Node" CircId="N-G0" mainComp="false" Pos="-1088,408" />
+<item itemtype="Node" CircId="N-PP1" mainComp="false" Pos="-932,320" />
+<item itemtype="Node" CircId="N-G1" mainComp="false" Pos="-960,408" />
+<item itemtype="Node" CircId="N-PP2" mainComp="false" Pos="-804,320" />
+<item itemtype="Node" CircId="N-G2" mainComp="false" Pos="-832,408" />
+<item itemtype="Node" CircId="N-PP3" mainComp="false" Pos="-676,320" />
+<item itemtype="Node" CircId="N-G3" mainComp="false" Pos="-704,408" />
+<item itemtype="Node" CircId="N-PP4" mainComp="false" Pos="-548,320" />
+<item itemtype="Node" CircId="N-G4" mainComp="false" Pos="-576,408" />
+<item itemtype="Node" CircId="N-PP5" mainComp="false" Pos="-420,320" />
+<item itemtype="Node" CircId="N-G5" mainComp="false" Pos="-448,408" />
+<item itemtype="Node" CircId="N-PPosc" mainComp="false" Pos="-404,320" />
+<item itemtype="Node" CircId="N-CP1" mainComp="false" Pos="496,-440" />
+<item itemtype="Node" CircId="N-CP2" mainComp="false" Pos="496,-328" />
+<item itemtype="Node" CircId="N-760-0" mainComp="false" Pos="760,-380" />
+<item itemtype="Node" CircId="N-760-1" mainComp="false" Pos="760,-264" />
+<item itemtype="Node" CircId="N-960-0" mainComp="false" Pos="960,-300" />
+<item itemtype="Node" CircId="N-960-1" mainComp="false" Pos="960,-212" />
+<item itemtype="Node" CircId="N-1160-0" mainComp="false" Pos="1160,-220" />
+<item itemtype="Node" CircId="N-1160-1" mainComp="false" Pos="1160,-172" />
+<item itemtype="Connector" uid="Connector-3" startpinid="Mega-1-GND0" endpinid="Ground-1-Gnd" pointList="8,240,-40,240,-40,256" />
+<item itemtype="Connector" uid="Connector-4" startpinid="Mega-1-4" endpinid="T-M4-pin" pointList="8,152,-40,152" />
+<item itemtype="Connector" uid="Connector-5" startpinid="Mega-1-5" endpinid="T-M5-pin" pointList="8,160,-40,160" />
+<item itemtype="Connector" uid="Connector-6" startpinid="Mega-1-6" endpinid="T-M6-pin" pointList="8,168,-40,168" />
+<item itemtype="Connector" uid="Connector-7" startpinid="Mega-1-7" endpinid="T-M7-pin" pointList="8,176,-40,176" />
+<item itemtype="Connector" uid="Connector-8" startpinid="Mega-1-8" endpinid="T-M8-pin" pointList="8,192,-40,192" />
+<item itemtype="Connector" uid="Connector-9" startpinid="Mega-1-9" endpinid="T-M9-pin" pointList="8,200,-40,200" />
+<item itemtype="Connector" uid="Connector-10" startpinid="Mega-1-13" endpinid="T-M13-pin" pointList="8,232,-40,232" />
+<item itemtype="Connector" uid="Connector-11" startpinid="Mega-1-30" endpinid="T-M30-pin" pointList="48,24,48,20,52,20,52,-8,200,-8" />
+<item itemtype="Connector" uid="Connector-12" startpinid="Mega-1-31" endpinid="T-M31-pin" pointList="48,16,48,-16,200,-16" />
+<item itemtype="Connector" uid="Connector-13" startpinid="Mega-1-28" endpinid="T-M28-pin" pointList="40,24,40,20,44,20,44,-24,200,-24" />
+<item itemtype="Connector" uid="Connector-14" startpinid="Mega-1-29" endpinid="T-M29-pin" pointList="40,16,40,-32,200,-32" />
+<item itemtype="Connector" uid="Connector-15" startpinid="Mega-1-26" endpinid="T-M26-pin" pointList="32,24,32,20,36,20,36,-40,200,-40" />
+<item itemtype="Connector" uid="Connector-16" startpinid="Mega-1-27" endpinid="T-M27-pin" pointList="32,16,32,-48,200,-48" />
+<item itemtype="Connector" uid="Connector-17" startpinid="Mega-1-24" endpinid="T-M24-pin" pointList="24,24,24,20,28,20,28,-56,200,-56" />
+<item itemtype="Connector" uid="Connector-18" startpinid="Mega-1-25" endpinid="T-M25-pin" pointList="24,16,24,-64,200,-64" />
+<item itemtype="Connector" uid="Connector-19" startpinid="Mega-1-22" endpinid="T-M22-pin" pointList="16,24,16,20,20,20,20,-72,200,-72" />
+<item itemtype="Connector" uid="Connector-20" startpinid="Mega-1-23" endpinid="T-M23-pin" pointList="16,16,16,-80,200,-80" />
+<item itemtype="Connector" uid="Connector-21" startpinid="LedBar-PP-led0-pinP" endpinid="T-L4-pin" pointList="-364,56,-364,72,-404,72" />
+<item itemtype="Connector" uid="Connector-22" startpinid="LedBar-PP-led1-pinP" endpinid="T-L5-pin" pointList="-356,56,-356,80,-404,80" />
+<item itemtype="Connector" uid="Connector-23" startpinid="LedBar-PP-led2-pinP" endpinid="T-L6-pin" pointList="-348,56,-348,88,-404,88" />
+<item itemtype="Connector" uid="Connector-24" startpinid="LedBar-PP-led3-pinP" endpinid="T-L7-pin" pointList="-340,56,-340,96,-404,96" />
+<item itemtype="Connector" uid="Connector-25" startpinid="LedBar-PP-led4-pinP" endpinid="T-L8-pin" pointList="-332,56,-332,104,-404,104" />
+<item itemtype="Connector" uid="Connector-26" startpinid="LedBar-PP-led5-pinP" endpinid="T-L9-pin" pointList="-324,56,-324,112,-404,112" />
+<item itemtype="Connector" uid="Connector-27" startpinid="LedBar-PP-led7-pinP" endpinid="T-L13-pin" pointList="-308,56,-308,128,-404,128" />
+<item itemtype="Connector" uid="Connector-28" startpinid="N-PP0-0" endpinid="R-PP0-lPin" pointList="-1060,320,-1060,344" />
+<item itemtype="Connector" uid="Connector-29" startpinid="R-PP0-rPin" endpinid="Q-PP0-Dren" pointList="-1060,376,-1060,392" />
+<item itemtype="Connector" uid="Connector-30" startpinid="Q-PP0-Sour" endpinid="G-PPs0-Gnd" pointList="-1060,424,-1060,440" />
+<item itemtype="Connector" uid="Connector-31" startpinid="T-PP4-pin" endpinid="RG-PP0-lPin" pointList="-1132,408,-1124,408" />
+<item itemtype="Connector" uid="Connector-32" startpinid="RG-PP0-rPin" endpinid="N-G0-0" pointList="-1092,408,-1088,408" />
+<item itemtype="Connector" uid="Connector-33" startpinid="N-G0-1" endpinid="Q-PP0-Gate" pointList="-1088,408,-1084,408" />
+<item itemtype="Connector" uid="Connector-34" startpinid="N-G0-2" endpinid="RPD-PP0-lPin" pointList="-1088,408,-1088,432" />
+<item itemtype="Connector" uid="Connector-35" startpinid="RPD-PP0-rPin" endpinid="G-PPg0-Gnd" pointList="-1088,464,-1088,480" />
+<item itemtype="Connector" uid="Connector-36" startpinid="N-PP1-0" endpinid="R-PP1-lPin" pointList="-932,320,-932,344" />
+<item itemtype="Connector" uid="Connector-37" startpinid="R-PP1-rPin" endpinid="Q-PP1-Dren" pointList="-932,376,-932,392" />
+<item itemtype="Connector" uid="Connector-38" startpinid="Q-PP1-Sour" endpinid="G-PPs1-Gnd" pointList="-932,424,-932,440" />
+<item itemtype="Connector" uid="Connector-39" startpinid="T-PP5-pin" endpinid="RG-PP1-lPin" pointList="-1004,408,-996,408" />
+<item itemtype="Connector" uid="Connector-40" startpinid="RG-PP1-rPin" endpinid="N-G1-0" pointList="-964,408,-960,408" />
+<item itemtype="Connector" uid="Connector-41" startpinid="N-G1-1" endpinid="Q-PP1-Gate" pointList="-960,408,-956,408" />
+<item itemtype="Connector" uid="Connector-42" startpinid="N-G1-2" endpinid="RPD-PP1-lPin" pointList="-960,408,-960,432" />
+<item itemtype="Connector" uid="Connector-43" startpinid="RPD-PP1-rPin" endpinid="G-PPg1-Gnd" pointList="-960,464,-960,480" />
+<item itemtype="Connector" uid="Connector-44" startpinid="N-PP0-1" endpinid="N-PP1-2" pointList="-1060,320,-932,320" />
+<item itemtype="Connector" uid="Connector-45" startpinid="N-PP2-0" endpinid="R-PP2-lPin" pointList="-804,320,-804,344" />
+<item itemtype="Connector" uid="Connector-46" startpinid="R-PP2-rPin" endpinid="Q-PP2-Dren" pointList="-804,376,-804,392" />
+<item itemtype="Connector" uid="Connector-47" startpinid="Q-PP2-Sour" endpinid="G-PPs2-Gnd" pointList="-804,424,-804,440" />
+<item itemtype="Connector" uid="Connector-48" startpinid="T-PP6-pin" endpinid="RG-PP2-lPin" pointList="-876,408,-868,408" />
+<item itemtype="Connector" uid="Connector-49" startpinid="RG-PP2-rPin" endpinid="N-G2-0" pointList="-836,408,-832,408" />
+<item itemtype="Connector" uid="Connector-50" startpinid="N-G2-1" endpinid="Q-PP2-Gate" pointList="-832,408,-828,408" />
+<item itemtype="Connector" uid="Connector-51" startpinid="N-G2-2" endpinid="RPD-PP2-lPin" pointList="-832,408,-832,432" />
+<item itemtype="Connector" uid="Connector-52" startpinid="RPD-PP2-rPin" endpinid="G-PPg2-Gnd" pointList="-832,464,-832,480" />
+<item itemtype="Connector" uid="Connector-53" startpinid="N-PP1-1" endpinid="N-PP2-2" pointList="-932,320,-804,320" />
+<item itemtype="Connector" uid="Connector-54" startpinid="N-PP3-0" endpinid="R-PP3-lPin" pointList="-676,320,-676,344" />
+<item itemtype="Connector" uid="Connector-55" startpinid="R-PP3-rPin" endpinid="Q-PP3-Dren" pointList="-676,376,-676,392" />
+<item itemtype="Connector" uid="Connector-56" startpinid="Q-PP3-Sour" endpinid="G-PPs3-Gnd" pointList="-676,424,-676,440" />
+<item itemtype="Connector" uid="Connector-57" startpinid="T-PP7-pin" endpinid="RG-PP3-lPin" pointList="-748,408,-740,408" />
+<item itemtype="Connector" uid="Connector-58" startpinid="RG-PP3-rPin" endpinid="N-G3-0" pointList="-708,408,-704,408" />
+<item itemtype="Connector" uid="Connector-59" startpinid="N-G3-1" endpinid="Q-PP3-Gate" pointList="-704,408,-700,408" />
+<item itemtype="Connector" uid="Connector-60" startpinid="N-G3-2" endpinid="RPD-PP3-lPin" pointList="-704,408,-704,432" />
+<item itemtype="Connector" uid="Connector-61" startpinid="RPD-PP3-rPin" endpinid="G-PPg3-Gnd" pointList="-704,464,-704,480" />
+<item itemtype="Connector" uid="Connector-62" startpinid="N-PP2-1" endpinid="N-PP3-2" pointList="-804,320,-676,320" />
+<item itemtype="Connector" uid="Connector-63" startpinid="N-PP4-0" endpinid="R-PP4-lPin" pointList="-548,320,-548,344" />
+<item itemtype="Connector" uid="Connector-64" startpinid="R-PP4-rPin" endpinid="Q-PP4-Dren" pointList="-548,376,-548,392" />
+<item itemtype="Connector" uid="Connector-65" startpinid="Q-PP4-Sour" endpinid="G-PPs4-Gnd" pointList="-548,424,-548,440" />
+<item itemtype="Connector" uid="Connector-66" startpinid="T-PP8-pin" endpinid="RG-PP4-lPin" pointList="-620,408,-612,408" />
+<item itemtype="Connector" uid="Connector-67" startpinid="RG-PP4-rPin" endpinid="N-G4-0" pointList="-580,408,-576,408" />
+<item itemtype="Connector" uid="Connector-68" startpinid="N-G4-1" endpinid="Q-PP4-Gate" pointList="-576,408,-572,408" />
+<item itemtype="Connector" uid="Connector-69" startpinid="N-G4-2" endpinid="RPD-PP4-lPin" pointList="-576,408,-576,432" />
+<item itemtype="Connector" uid="Connector-70" startpinid="RPD-PP4-rPin" endpinid="G-PPg4-Gnd" pointList="-576,464,-576,480" />
+<item itemtype="Connector" uid="Connector-71" startpinid="N-PP3-1" endpinid="N-PP4-2" pointList="-676,320,-548,320" />
+<item itemtype="Connector" uid="Connector-72" startpinid="N-PP5-0" endpinid="R-PP5-lPin" pointList="-420,320,-420,344" />
+<item itemtype="Connector" uid="Connector-73" startpinid="R-PP5-rPin" endpinid="Q-PP5-Dren" pointList="-420,376,-420,392" />
+<item itemtype="Connector" uid="Connector-74" startpinid="Q-PP5-Sour" endpinid="G-PPs5-Gnd" pointList="-420,424,-420,440" />
+<item itemtype="Connector" uid="Connector-75" startpinid="T-PP9-pin" endpinid="RG-PP5-lPin" pointList="-492,408,-484,408" />
+<item itemtype="Connector" uid="Connector-76" startpinid="RG-PP5-rPin" endpinid="N-G5-0" pointList="-452,408,-448,408" />
+<item itemtype="Connector" uid="Connector-77" startpinid="N-G5-1" endpinid="Q-PP5-Gate" pointList="-448,408,-444,408" />
+<item itemtype="Connector" uid="Connector-78" startpinid="N-G5-2" endpinid="RPD-PP5-lPin" pointList="-448,408,-448,432" />
+<item itemtype="Connector" uid="Connector-79" startpinid="RPD-PP5-rPin" endpinid="G-PPg5-Gnd" pointList="-448,464,-448,480" />
+<item itemtype="Connector" uid="Connector-80" startpinid="N-PP4-1" endpinid="N-PP5-2" pointList="-548,320,-420,320" />
+<item itemtype="Connector" uid="Connector-81" startpinid="N-PP5-1" endpinid="N-PPosc-0" pointList="-420,320,-404,320" />
+<item itemtype="Connector" uid="Connector-83" startpinid="N-PPosc-2" endpinid="T-PP-osc-pin" pointList="-404,320,-404,280" />
+<item itemtype="Connector" uid="Connector-85" startpinid="N-PP0-2" endpinid="V-PP-lPin" pointList="-1060,320,-1132,320,-1132,288" />
+<item itemtype="Connector" uid="Connector-86" startpinid="V-PP-rPin" endpinid="G-VPP-Gnd" pointList="-1116,288,-1116,312" />
+<item itemtype="Connector" uid="Connector-89" startpinid="N-CP1-1" endpinid="D11-lPin" pointList="496,-440,528,-440" />
+<item itemtype="Connector" uid="Connector-90" startpinid="D11-rPin" endpinid="T-CPV0-pin" pointList="560,-440,600,-440" />
+<item itemtype="Connector" uid="Connector-91" startpinid="N-CP1-2" endpinid="N-CP2-0" pointList="496,-440,496,-328" />
+<item itemtype="Connector" uid="Connector-92" startpinid="N-CP2-1" endpinid="V-CP-lPin" pointList="496,-328,552,-328" />
+<item itemtype="Connector" uid="Connector-93" startpinid="V-CP-rPin" endpinid="G-VCP-Gnd" pointList="568,-328,568,-312" />
+<item itemtype="Connector" uid="Connector-94" startpinid="N-CP2-2" endpinid="T-CP0-pin" pointList="496,-328,456,-328" />
+<item itemtype="Connector" uid="Connector-95" startpinid="T-760-topo-pin" endpinid="R30-lPin" pointList="784,-440,760,-440,760,-424" />
+<item itemtype="Connector" uid="Connector-96" startpinid="R30-rPin" endpinid="N-760-0-0" pointList="760,-392,760,-380" />
+<item itemtype="Connector" uid="Connector-97" startpinid="N-760-0-1" endpinid="T-N-760-0-pin" pointList="760,-380,728,-380" />
+<item itemtype="Connector" uid="Connector-98" startpinid="N-760-0-2" endpinid="R31-lPin" pointList="760,-380,760,-356" />
+<item itemtype="Connector" uid="Connector-99" startpinid="R31-rPin" endpinid="R32-lPin" pointList="760,-324,760,-312" />
+<item itemtype="Connector" uid="Connector-100" startpinid="R32-rPin" endpinid="N-760-1-0" pointList="760,-280,760,-264" />
+<item itemtype="Connector" uid="Connector-101" startpinid="N-760-1-1" endpinid="T-N-760-1-pin" pointList="760,-264,720,-264" />
+<item itemtype="Connector" uid="Connector-102" startpinid="N-760-1-2" endpinid="R33-lPin" pointList="760,-264,760,-244" />
+<item itemtype="Connector" uid="Connector-103" startpinid="R33-rPin" endpinid="R34-lPin" pointList="760,-212,760,-176" />
+<item itemtype="Connector" uid="Connector-104" startpinid="R34-rPin" endpinid="T-760-base-pin" pointList="760,-144,760,-92,788,-92" />
+<item itemtype="Connector" uid="Connector-105" startpinid="T-960-topo-pin" endpinid="R41-lPin" pointList="984,-440,960,-440,960,-424" />
+<item itemtype="Connector" uid="Connector-106" startpinid="R41-rPin" endpinid="R40-lPin" pointList="960,-392,960,-384" />
+<item itemtype="Connector" uid="Connector-107" startpinid="R40-rPin" endpinid="R39-lPin" pointList="960,-352,960,-344" />
+<item itemtype="Connector" uid="Connector-108" startpinid="R39-rPin" endpinid="N-960-0-0" pointList="960,-312,960,-300" />
+<item itemtype="Connector" uid="Connector-109" startpinid="N-960-0-1" endpinid="T-N-960-0-pin" pointList="960,-300,928,-300" />
+<item itemtype="Connector" uid="Connector-110" startpinid="N-960-0-2" endpinid="R38-lPin" pointList="960,-300,960,-296" />
+<item itemtype="Connector" uid="Connector-111" startpinid="R38-rPin" endpinid="R37-lPin" pointList="960,-264,960,-256" />
+<item itemtype="Connector" uid="Connector-112" startpinid="R37-rPin" endpinid="N-960-1-0" pointList="960,-224,960,-212" />
+<item itemtype="Connector" uid="Connector-113" startpinid="N-960-1-1" endpinid="T-N-960-1-pin" pointList="960,-212,928,-212" />
+<item itemtype="Connector" uid="Connector-114" startpinid="N-960-1-2" endpinid="R35-lPin" pointList="960,-212,960,-208" />
+<item itemtype="Connector" uid="Connector-115" startpinid="R35-rPin" endpinid="R36-lPin" pointList="960,-176,960,-168" />
+<item itemtype="Connector" uid="Connector-116" startpinid="R36-rPin" endpinid="R42-lPin" pointList="960,-136,960,-128" />
+<item itemtype="Connector" uid="Connector-117" startpinid="R42-rPin" endpinid="R43-lPin" pointList="960,-96,960,28" />
+<item itemtype="Connector" uid="Connector-118" startpinid="R43-rPin" endpinid="T-960-base-pin" pointList="960,60,960,88,980,88" />
+<item itemtype="Connector" uid="Connector-119" startpinid="T-1160-topo-pin" endpinid="R48-lPin" pointList="1184,-440,1160,-440,1160,-424" />
+<item itemtype="Connector" uid="Connector-120" startpinid="R48-rPin" endpinid="R49-lPin" pointList="1160,-392,1160,-384" />
+<item itemtype="Connector" uid="Connector-121" startpinid="R49-rPin" endpinid="R50-lPin" pointList="1160,-352,1160,-344" />
+<item itemtype="Connector" uid="Connector-122" startpinid="R50-rPin" endpinid="R45-lPin" pointList="1160,-312,1160,-304" />
+<item itemtype="Connector" uid="Connector-123" startpinid="R45-rPin" endpinid="R46-lPin" pointList="1160,-272,1160,-264" />
+<item itemtype="Connector" uid="Connector-124" startpinid="R46-rPin" endpinid="N-1160-0-0" pointList="1160,-232,1160,-220" />
+<item itemtype="Connector" uid="Connector-125" startpinid="N-1160-0-1" endpinid="T-N-1160-0-pin" pointList="1160,-220,1128,-220" />
+<item itemtype="Connector" uid="Connector-126" startpinid="N-1160-0-2" endpinid="R51-lPin" pointList="1160,-220,1160,-216" />
+<item itemtype="Connector" uid="Connector-127" startpinid="R51-rPin" endpinid="N-1160-1-0" pointList="1160,-184,1160,-172" />
+<item itemtype="Connector" uid="Connector-128" startpinid="N-1160-1-1" endpinid="T-N-1160-1-pin" pointList="1160,-172,1128,-172" />
+<item itemtype="Connector" uid="Connector-129" startpinid="N-1160-1-2" endpinid="R47-lPin" pointList="1160,-172,1160,-168" />
+<item itemtype="Connector" uid="Connector-130" startpinid="R47-rPin" endpinid="R44-lPin" pointList="1160,-136,1160,-128" />
+<item itemtype="Connector" uid="Connector-131" startpinid="R44-rPin" endpinid="T-1160-base-pin" pointList="1160,-96,1160,-80,1184,-80" />
+<item itemtype="Connector" uid="Connector-132" startpinid="T-1360-topo-pin" endpinid="R29-lPin" pointList="1384,-440,1360,-440,1360,-424" />
+<item itemtype="Connector" uid="Connector-133" startpinid="R29-rPin" endpinid="T-1360-base-pin" pointList="1360,-392,1360,-376,1384,-376" />
+<item itemtype="Connector" uid="Connector-134" startpinid="Oscope-1-Pin0" endpinid="T-OSC-PP-pin" pointList="312,-198,280,-198,280,-196" />
+<item itemtype="Connector" uid="Connector-135" startpinid="Oscope-1-Pin1" endpinid="T-OSC-CP-pin" pointList="312,-166,280,-166,280,-164" />
+<item itemtype="Connector" uid="Connector-136" startpinid="T-RLY6-bob-pin" endpinid="RLY6-inductor-lPin" pointList="440,200,464,200" />
+<item itemtype="Connector" uid="Connector-137" startpinid="RLY6-inductor-rPin" endpinid="G-RLY6-bob-Gnd" pointList="496,200,512,200" />
+<item itemtype="Connector" uid="Connector-138" startpinid="T-RLY6-c-pin" endpinid="RLY6-pinP2" pointList="440,184,464,184" />
+<item itemtype="Connector" uid="Connector-139" startpinid="RLY6-switch0pinN" endpinid="G-RLY6-pe-Gnd" pointList="496,184,528,184" />
+<item itemtype="Connector" uid="Connector-140" startpinid="T-RLY1-bob-pin" endpinid="RLY1-inductor-lPin" pointList="640,200,664,200" />
+<item itemtype="Connector" uid="Connector-141" startpinid="RLY1-inductor-rPin" endpinid="G-RLY1-bob-Gnd" pointList="696,200,712,200" />
+<item itemtype="Connector" uid="Connector-142" startpinid="T-RLY1-c-pin" endpinid="RLY1-pinP2" pointList="640,184,664,184" />
+<item itemtype="Connector" uid="Connector-143" startpinid="RLY1-switch0pinN" endpinid="T-RLY1-no-pin" pointList="696,184,736,184" />
+<item itemtype="Connector" uid="Connector-144" startpinid="T-RLY7-bob-pin" endpinid="RLY7-inductor-lPin" pointList="840,200,864,200" />
+<item itemtype="Connector" uid="Connector-145" startpinid="RLY7-inductor-rPin" endpinid="G-RLY7-bob-Gnd" pointList="896,200,912,200" />
+<item itemtype="Connector" uid="Connector-146" startpinid="T-RLY7-c-pin" endpinid="RLY7-pinP2" pointList="840,184,864,184" />
+<item itemtype="Connector" uid="Connector-147" startpinid="RLY7-switch0pinN" endpinid="T-RLY7-no-pin" pointList="896,184,936,184" />
+<item itemtype="Connector" uid="Connector-148" startpinid="T-RLY2-bob-pin" endpinid="RLY2-inductor-lPin" pointList="1040,200,1064,200" />
+<item itemtype="Connector" uid="Connector-149" startpinid="RLY2-inductor-rPin" endpinid="G-RLY2-bob-Gnd" pointList="1096,200,1112,200" />
+<item itemtype="Connector" uid="Connector-150" startpinid="T-RLY2-c-pin" endpinid="RLY2-pinP2" pointList="1040,184,1064,184" />
+<item itemtype="Connector" uid="Connector-151" startpinid="RLY2-switch0pinN" endpinid="T-RLY2-no-pin" pointList="1096,184,1136,184" />
+<item itemtype="Connector" uid="Connector-152" startpinid="RLY2-switch1pinN" endpinid="T-RLY2-nc-pin" pointList="1096,176,1104,176,1104,160,1136,160" />
+<item itemtype="Connector" uid="Connector-153" startpinid="T-RLY5-bob-pin" endpinid="RLY5-inductor-lPin" pointList="1240,200,1264,200" />
+<item itemtype="Connector" uid="Connector-154" startpinid="RLY5-inductor-rPin" endpinid="G-RLY5-bob-Gnd" pointList="1296,200,1312,200" />
+<item itemtype="Connector" uid="Connector-155" startpinid="T-RLY5-c-pin" endpinid="RLY5-pinP2" pointList="1240,184,1264,184" />
+<item itemtype="Connector" uid="Connector-156" startpinid="RLY5-switch0pinN" endpinid="T-RLY5-no-pin" pointList="1296,184,1336,184" />
+<item itemtype="Connector" uid="Connector-157" startpinid="T-RLY8-bob-pin" endpinid="RLY8-inductor-lPin" pointList="440,328,464,328" />
+<item itemtype="Connector" uid="Connector-158" startpinid="RLY8-inductor-rPin" endpinid="G-RLY8-bob-Gnd" pointList="496,328,512,328" />
+<item itemtype="Connector" uid="Connector-159" startpinid="T-RLY8-c-pin" endpinid="RLY8-pinP2" pointList="440,312,464,312" />
+<item itemtype="Connector" uid="Connector-160" startpinid="RLY8-switch0pinN" endpinid="T-RLY8-no-pin" pointList="496,312,536,312" />
+<item itemtype="Connector" uid="Connector-161" startpinid="RLY8-switch1pinN" endpinid="T-RLY8-nc-pin" pointList="496,304,504,304,504,288,536,288" />
+<item itemtype="Connector" uid="Connector-162" startpinid="T-RLY3-bob-pin" endpinid="RLY3-inductor-lPin" pointList="640,328,664,328" />
+<item itemtype="Connector" uid="Connector-163" startpinid="RLY3-inductor-rPin" endpinid="G-RLY3-bob-Gnd" pointList="696,328,712,328" />
+<item itemtype="Connector" uid="Connector-164" startpinid="T-RLY3-c-pin" endpinid="RLY3-pinP2" pointList="640,312,664,312" />
+<item itemtype="Connector" uid="Connector-165" startpinid="RLY3-switch0pinN" endpinid="T-RLY3-no-pin" pointList="696,312,736,312" />
+<item itemtype="Connector" uid="Connector-166" startpinid="T-RLY4-bob-pin" endpinid="RLY4-inductor-lPin" pointList="840,328,864,328" />
+<item itemtype="Connector" uid="Connector-167" startpinid="RLY4-inductor-rPin" endpinid="G-RLY4-bob-Gnd" pointList="896,328,912,328" />
+<item itemtype="Connector" uid="Connector-168" startpinid="T-RLY4-c-pin" endpinid="RLY4-pinP2" pointList="840,312,864,312" />
+<item itemtype="Connector" uid="Connector-169" startpinid="RLY4-switch0pinN" endpinid="T-RLY4-no-pin" pointList="896,312,936,312" />
+<item itemtype="Connector" uid="Connector-170" startpinid="RLY4-switch1pinN" endpinid="T-RLY4-nc-pin" pointList="896,304,904,304,904,288,936,288" />
+<item itemtype="Connector" uid="Connector-171" startpinid="T-RLY9-bob-pin" endpinid="RLY9-inductor-lPin" pointList="1040,328,1064,328" />
+<item itemtype="Connector" uid="Connector-172" startpinid="RLY9-inductor-rPin" endpinid="G-RLY9-bob-Gnd" pointList="1096,328,1112,328" />
+<item itemtype="Connector" uid="Connector-173" startpinid="T-RLY9-c-pin" endpinid="RLY9-pinP2" pointList="1040,312,1064,312" />
+<item itemtype="Connector" uid="Connector-174" startpinid="RLY9-switch0pinN" endpinid="T-RLY9-no-pin" pointList="1096,312,1136,312" />
+<item itemtype="Connector" uid="Connector-175" startpinid="T-RLY10-bob-pin" endpinid="RLY10-inductor-lPin" pointList="1240,328,1264,328" />
+<item itemtype="Connector" uid="Connector-176" startpinid="RLY10-inductor-rPin" endpinid="G-RLY10-bob-Gnd" pointList="1296,328,1312,328" />
+<item itemtype="Connector" uid="Connector-177" startpinid="T-RLY10-c-pin" endpinid="RLY10-pinP2" pointList="1240,312,1264,312" />
+<item itemtype="Connector" uid="Connector-178" startpinid="RLY10-switch0pinN" endpinid="T-RLY10-no-pin" pointList="1296,312,1336,312" />
+<item itemtype="Connector" uid="Connector-179" startpinid="RLY10-switch1pinN" endpinid="T-RLY10-nc-pin" pointList="1296,304,1304,304,1304,288,1336,288" />
+<item itemtype="Subcircuit" CircId="Mega-2" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="40,-40" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-300,640" rotation="0" label="Mega EVSE (firmware/EVSE_Mega)" Logic_Symbol="false">
+<mainCompProps MainCompId="mega2560-63" Frequency="16 MHz" Program="evse_status/build/hex/EVSE_Mega.ino.hex" Auto_Load="true" saveEepr="true" MainMcu="true" SerialMon="-1" />
+</item>
+<item itemtype="Tunnel" CircId="E-T-1" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,776" rotation="0" label="E-T-1" Name="E_RELE" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-2" startpinid="Mega-2-2" endpinid="E-T-1-pin" pointList="-292,776,-308,776" />
+<item itemtype="Tunnel" CircId="E-T-3" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,832" rotation="0" label="E-T-3" Name="E_SW" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-4" startpinid="Mega-2-8" endpinid="E-T-3-pin" pointList="-292,832,-308,832" />
+<item itemtype="Tunnel" CircId="E-T-5" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,840" rotation="0" label="E-T-5" Name="E_DT" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-6" startpinid="Mega-2-9" endpinid="E-T-5-pin" pointList="-292,840,-308,840" />
+<item itemtype="Tunnel" CircId="E-T-7" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,848" rotation="0" label="E-T-7" Name="E_CLK" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-8" startpinid="Mega-2-10" endpinid="E-T-7-pin" pointList="-292,848,-308,848" />
+<item itemtype="Tunnel" CircId="E-T-9" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,856" rotation="0" label="E-T-9" Name="E_D11" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-10" startpinid="Mega-2-11" endpinid="E-T-9-pin" pointList="-292,856,-308,856" />
+<item itemtype="Tunnel" CircId="E-T-11" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,808" rotation="180" label="E-T-11" Name="E_A0" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-12" startpinid="Mega-2-A0" endpinid="E-T-11-pin" pointList="-148,808,-132,808" />
+<item itemtype="Tunnel" CircId="E-T-13" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,800" rotation="180" label="E-T-13" Name="E_A1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-14" startpinid="Mega-2-A1" endpinid="E-T-13-pin" pointList="-148,800,-132,800" />
+<item itemtype="Tunnel" CircId="E-T-15" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,792" rotation="180" label="E-T-15" Name="E_2V5B" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-16" startpinid="Mega-2-A2" endpinid="E-T-15-pin" pointList="-148,792,-132,792" />
+<item itemtype="Tunnel" CircId="E-T-17" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,784" rotation="180" label="E-T-17" Name="E_A3" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-18" startpinid="Mega-2-A3" endpinid="E-T-17-pin" pointList="-148,784,-132,784" />
+<item itemtype="Tunnel" CircId="E-T-19" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,768" rotation="180" label="E-T-19" Name="E_A5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-20" startpinid="Mega-2-A5" endpinid="E-T-19-pin" pointList="-148,768,-132,768" />
+<item itemtype="Tunnel" CircId="E-T-21" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,760" rotation="180" label="E-T-21" Name="E_A6" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-22" startpinid="Mega-2-A6" endpinid="E-T-21-pin" pointList="-148,760,-132,760" />
+<item itemtype="Tunnel" CircId="E-T-23" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,752" rotation="180" label="E-T-23" Name="E_2V5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-24" startpinid="Mega-2-A7" endpinid="E-T-23-pin" pointList="-148,752,-132,752" />
+<item itemtype="Tunnel" CircId="E-T-25" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,744" rotation="180" label="E-T-25" Name="E_2V5B" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-26" startpinid="Mega-2-A8" endpinid="E-T-25-pin" pointList="-148,744,-132,744" />
+<item itemtype="Tunnel" CircId="E-T-27" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-132,736" rotation="180" label="E-T-27" Name="E_A9" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-28" startpinid="Mega-2-A9" endpinid="E-T-27-pin" pointList="-148,736,-132,736" />
+<item itemtype="Ground" CircId="E-G-29" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,896" rotation="0" label="E-G-29" />
+<item itemtype="Connector" uid="E-Con-30" startpinid="Mega-2-GND0" endpinid="E-G-29-Gnd" pointList="-292,880,-308,880" />
+<item itemtype="Tunnel" CircId="E-T-31" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,760" rotation="0" label="E-T-31" Name="EVSE_RX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-32" startpinid="Mega-2-0" endpinid="E-T-31-pin" pointList="-292,760,-308,760" />
+<item itemtype="Tunnel" CircId="E-T-33" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-308,768" rotation="0" label="E-T-33" Name="EVSE_TX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-34" startpinid="Mega-2-1" endpinid="E-T-33-pin" pointList="-292,768,-308,768" />
+<item itemtype="Resistor" CircId="E-R13" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,620" rotation="0" label="R13 10 " Resistance="10 Ω" />
+<item itemtype="Tunnel" CircId="E-T-35" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1484,620" rotation="0" label="E-T-35" Name="E_D11" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-36" startpinid="E-R13-lPin" endpinid="E-T-35-pin" pointList="-1468,620,-1484,620" />
+<item itemtype="Tunnel" CircId="E-T-37" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,620" rotation="180" label="E-T-37" Name="E_U11P" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-38" startpinid="E-R13-rPin" endpinid="E-T-37-pin" pointList="-1436,620,-1420,620" />
+<item itemtype="Resistor" CircId="E-R9" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,668" rotation="0" label="R9 10 k" Resistance="10 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-39" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1516,668" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-40" startpinid="E-R9-lPin" endpinid="E-V-39-outnod" pointList="-1468,668,-1500,668" />
+<item itemtype="Tunnel" CircId="E-T-41" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,668" rotation="180" label="E-T-41" Name="E_REF25C" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-42" startpinid="E-R9-rPin" endpinid="E-T-41-pin" pointList="-1436,668,-1420,668" />
+<item itemtype="Resistor" CircId="E-R11" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,716" rotation="0" label="R11 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-43" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1484,716" rotation="0" label="E-T-43" Name="E_REF25C" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-44" startpinid="E-R11-lPin" endpinid="E-T-43-pin" pointList="-1468,716,-1484,716" />
+<item itemtype="Ground" CircId="E-G-45" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,732" rotation="0" label="E-G-45" />
+<item itemtype="Connector" uid="E-Con-46" startpinid="E-R11-rPin" endpinid="E-G-45-Gnd" pointList="-1436,716,-1420,716" />
+<item itemtype="opAmp" CircId="E-U11A" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,636" rotation="0" label="U11.1 TL072 comparador +-12 V" Gain="1000" Out_Imped="1e-14 Ω" Power_Pins="false" Switch_Pins="false" Volt_Pos="12 V" Volt_Neg="-12 V" />
+<item itemtype="Tunnel" CircId="E-T-47" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,628" rotation="0" label="E-T-47" Name="E_U11P" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-48" startpinid="E-U11A-inputNinv" endpinid="E-T-47-pin" pointList="-1276,628,-1292,628" />
+<item itemtype="Tunnel" CircId="E-T-49" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,644" rotation="0" label="E-T-49" Name="E_REF25C" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-50" startpinid="E-U11A-inputInv" endpinid="E-T-49-pin" pointList="-1276,644,-1292,644" />
+<item itemtype="Tunnel" CircId="E-T-51" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1212,636" rotation="180" label="E-T-51" Name="E_CPOUT" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-52" startpinid="E-U11A-output" endpinid="E-T-51-pin" pointList="-1228,636,-1212,636" />
+<item itemtype="Resistor" CircId="E-R10" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1052,636" rotation="0" label="R10 1k (R1 da norma)" Resistance="1 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-53" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1084,636" rotation="0" label="E-T-53" Name="E_CPOUT" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-54" startpinid="E-R10-lPin" endpinid="E-T-53-pin" pointList="-1068,636,-1084,636" />
+<item itemtype="Tunnel" CircId="E-T-55" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1020,636" rotation="180" label="E-T-55" Name="CP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-56" startpinid="E-R10-rPin" endpinid="E-T-55-pin" pointList="-1036,636,-1020,636" />
+<item itemtype="Capacitor" CircId="E-C18" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1052,684" rotation="0" label="C18 1 nF" ShowProp="Capacitance" Capacitance="1 nF" Resistance="1e-06 Ω" InitVolt="0 V" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="E-T-57" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1084,684" rotation="0" label="E-T-57" Name="CP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-58" startpinid="E-C18-lPin" endpinid="E-T-57-pin" pointList="-1068,684,-1084,684" />
+<item itemtype="Ground" CircId="E-G-59" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1020,700" rotation="0" label="E-G-59" />
+<item itemtype="Connector" uid="E-Con-60" startpinid="E-C18-rPin" endpinid="E-G-59-Gnd" pointList="-1036,684,-1020,684" />
+<item itemtype="Resistor" CircId="E-R14" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,796" rotation="0" label="R14 100 k" Resistance="100 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-61" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1484,796" rotation="0" label="E-T-61" Name="CP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-62" startpinid="E-R14-lPin" endpinid="E-T-61-pin" pointList="-1468,796,-1484,796" />
+<item itemtype="Tunnel" CircId="E-T-63" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,796" rotation="180" label="E-T-63" Name="E_DIV1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-64" startpinid="E-R14-rPin" endpinid="E-T-63-pin" pointList="-1436,796,-1420,796" />
+<item itemtype="Resistor" CircId="E-R15" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,796" rotation="0" label="R15 27 k" Resistance="27 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-65" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1284,796" rotation="0" label="E-T-65" Name="E_DIV1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-66" startpinid="E-R15-lPin" endpinid="E-T-65-pin" pointList="-1268,796,-1284,796" />
+<item itemtype="Tunnel" CircId="E-T-67" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1220,796" rotation="180" label="E-T-67" Name="E_DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-68" startpinid="E-R15-rPin" endpinid="E-T-67-pin" pointList="-1236,796,-1220,796" />
+<item itemtype="Resistor" CircId="E-R18" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1052,796" rotation="0" label="R18 33 k" Resistance="33 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-69" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1084,796" rotation="0" label="E-T-69" Name="E_DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-70" startpinid="E-R18-lPin" endpinid="E-T-69-pin" pointList="-1068,796,-1084,796" />
+<item itemtype="Ground" CircId="E-G-71" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1020,812" rotation="0" label="E-G-71" />
+<item itemtype="Connector" uid="E-Con-72" startpinid="E-R18-rPin" endpinid="E-G-71-Gnd" pointList="-1036,796,-1020,796" />
+<item itemtype="opAmp" CircId="E-U11B" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,860" rotation="0" label="U11.2 buffer" Gain="1000" Out_Imped="1e-14 Ω" Power_Pins="false" Switch_Pins="false" Volt_Pos="12 V" Volt_Neg="-12 V" />
+<item itemtype="Tunnel" CircId="E-T-73" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,852" rotation="0" label="E-T-73" Name="E_DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-74" startpinid="E-U11B-inputNinv" endpinid="E-T-73-pin" pointList="-1276,852,-1292,852" />
+<item itemtype="Tunnel" CircId="E-T-75" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,868" rotation="0" label="E-T-75" Name="E_BUF" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-76" startpinid="E-U11B-inputInv" endpinid="E-T-75-pin" pointList="-1276,868,-1292,868" />
+<item itemtype="Tunnel" CircId="E-T-77" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1212,860" rotation="180" label="E-T-77" Name="E_BUF" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-78" startpinid="E-U11B-output" endpinid="E-T-77-pin" pointList="-1228,860,-1212,860" />
+<item itemtype="Resistor" CircId="E-R19" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,924" rotation="0" label="R19 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-79" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1484,924" rotation="0" label="E-T-79" Name="E_BUF" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-80" startpinid="E-R19-lPin" endpinid="E-T-79-pin" pointList="-1468,924,-1484,924" />
+<item itemtype="Tunnel" CircId="E-T-81" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,924" rotation="180" label="E-T-81" Name="E_SUMP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-82" startpinid="E-R19-rPin" endpinid="E-T-81-pin" pointList="-1436,924,-1420,924" />
+<item itemtype="Resistor" CircId="E-R24" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,924" rotation="0" label="R24 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-83" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1284,924" rotation="0" label="E-T-83" Name="E_2V5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-84" startpinid="E-R24-lPin" endpinid="E-T-83-pin" pointList="-1268,924,-1284,924" />
+<item itemtype="Tunnel" CircId="E-T-85" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1220,924" rotation="180" label="E-T-85" Name="E_SUMP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-86" startpinid="E-R24-rPin" endpinid="E-T-85-pin" pointList="-1236,924,-1220,924" />
+<item itemtype="opAmp" CircId="E-U13A" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,988" rotation="0" label="U13.1 somador ganho 2" Gain="1000" Out_Imped="1e-14 Ω" Power_Pins="false" Switch_Pins="false" Volt_Pos="12 V" Volt_Neg="-12 V" />
+<item itemtype="Tunnel" CircId="E-T-87" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,980" rotation="0" label="E-T-87" Name="E_SUMP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-88" startpinid="E-U13A-inputNinv" endpinid="E-T-87-pin" pointList="-1276,980,-1292,980" />
+<item itemtype="Tunnel" CircId="E-T-89" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1292,996" rotation="0" label="E-T-89" Name="E_SUMN" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-90" startpinid="E-U13A-inputInv" endpinid="E-T-89-pin" pointList="-1276,996,-1292,996" />
+<item itemtype="Tunnel" CircId="E-T-91" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1212,988" rotation="180" label="E-T-91" Name="E_SUMO" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-92" startpinid="E-U13A-output" endpinid="E-T-91-pin" pointList="-1228,988,-1212,988" />
+<item itemtype="Resistor" CircId="E-R16" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1452,1052" rotation="0" label="R16 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-93" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1484,1052" rotation="0" label="E-T-93" Name="E_SUMN" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-94" startpinid="E-R16-lPin" endpinid="E-T-93-pin" pointList="-1468,1052,-1484,1052" />
+<item itemtype="Ground" CircId="E-G-95" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1420,1068" rotation="0" label="E-G-95" />
+<item itemtype="Connector" uid="E-Con-96" startpinid="E-R16-rPin" endpinid="E-G-95-Gnd" pointList="-1436,1052,-1420,1052" />
+<item itemtype="Resistor" CircId="E-R20" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1252,1052" rotation="0" label="R20 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-97" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1284,1052" rotation="0" label="E-T-97" Name="E_SUMN" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-98" startpinid="E-R20-lPin" endpinid="E-T-97-pin" pointList="-1268,1052,-1284,1052" />
+<item itemtype="Tunnel" CircId="E-T-99" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1220,1052" rotation="180" label="E-T-99" Name="E_SUMO" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-100" startpinid="E-R20-rPin" endpinid="E-T-99-pin" pointList="-1236,1052,-1220,1052" />
+<item itemtype="Resistor" CircId="E-R23" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1052,988" rotation="0" label="R23 10 " Resistance="10 Ω" />
+<item itemtype="Tunnel" CircId="E-T-101" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1084,988" rotation="0" label="E-T-101" Name="E_SUMO" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-102" startpinid="E-R23-lPin" endpinid="E-T-101-pin" pointList="-1068,988,-1084,988" />
+<item itemtype="Tunnel" CircId="E-T-103" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1020,988" rotation="180" label="E-T-103" Name="E_A5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-104" startpinid="E-R23-rPin" endpinid="E-T-103-pin" pointList="-1036,988,-1020,988" />
+<item itemtype="Capacitor" CircId="E-C22" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-1052,1036" rotation="0" label="C22 100 nF" ShowProp="Capacitance" Capacitance="100 nF" Resistance="1e-06 Ω" InitVolt="0 V" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="E-T-105" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1084,1036" rotation="0" label="E-T-105" Name="E_A5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-106" startpinid="E-C22-lPin" endpinid="E-T-105-pin" pointList="-1068,1036,-1084,1036" />
+<item itemtype="Ground" CircId="E-G-107" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-1020,1052" rotation="0" label="E-G-107" />
+<item itemtype="Connector" uid="E-Con-108" startpinid="E-C22-rPin" endpinid="E-G-107-Gnd" pointList="-1036,1036,-1020,1036" />
+<item itemtype="Resistor" CircId="E-R44" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-540,840" rotation="0" label="R44 10 k" Resistance="10 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-109" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-604,840" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-110" startpinid="E-R44-lPin" endpinid="E-V-109-outnod" pointList="-556,840,-588,840" />
+<item itemtype="Tunnel" CircId="E-T-111" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-508,840" rotation="180" label="E-T-111" Name="E_CLK" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-112" startpinid="E-R44-rPin" endpinid="E-T-111-pin" pointList="-524,840,-508,840" />
+<item itemtype="Resistor" CircId="E-R43" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-540,888" rotation="0" label="R43 10 k" Resistance="10 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-113" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-604,888" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-114" startpinid="E-R43-lPin" endpinid="E-V-113-outnod" pointList="-556,888,-588,888" />
+<item itemtype="Tunnel" CircId="E-T-115" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-508,888" rotation="180" label="E-T-115" Name="E_DT" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-116" startpinid="E-R43-rPin" endpinid="E-T-115-pin" pointList="-524,888,-508,888" />
+<item itemtype="Resistor" CircId="E-R42" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-540,936" rotation="0" label="R42 10 k" Resistance="10 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-117" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-604,936" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-118" startpinid="E-R42-lPin" endpinid="E-V-117-outnod" pointList="-556,936,-588,936" />
+<item itemtype="Tunnel" CircId="E-T-119" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-508,936" rotation="180" label="E-T-119" Name="E_SW" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-120" startpinid="E-R42-rPin" endpinid="E-T-119-pin" pointList="-524,936,-508,936" />
+<item itemtype="Resistor" CircId="E-R6" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1140,600" rotation="0" label="R6 10 k" Resistance="10 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-121" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1076,600" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-122" startpinid="E-R6-lPin" endpinid="E-V-121-outnod" pointList="1124,600,1092,600" />
+<item itemtype="Tunnel" CircId="E-T-123" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1172,600" rotation="180" label="E-T-123" Name="E_2V5DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-124" startpinid="E-R6-rPin" endpinid="E-T-123-pin" pointList="1156,600,1172,600" />
+<item itemtype="Resistor" CircId="E-R4" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1140,648" rotation="0" label="R4 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-125" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1108,648" rotation="0" label="E-T-125" Name="E_2V5DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-126" startpinid="E-R4-lPin" endpinid="E-T-125-pin" pointList="1124,648,1108,648" />
+<item itemtype="Ground" CircId="E-G-127" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1172,664" rotation="0" label="E-G-127" />
+<item itemtype="Connector" uid="E-Con-128" startpinid="E-R4-rPin" endpinid="E-G-127-Gnd" pointList="1156,648,1172,648" />
+<item itemtype="opAmp" CircId="E-U1B" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1340,616" rotation="0" label="U1.2 +2V5BUFF" Gain="1000" Out_Imped="1e-14 Ω" Power_Pins="false" Switch_Pins="false" Volt_Pos="12 V" Volt_Neg="-12 V" />
+<item itemtype="Tunnel" CircId="E-T-129" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1300,608" rotation="0" label="E-T-129" Name="E_2V5DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-130" startpinid="E-U1B-inputNinv" endpinid="E-T-129-pin" pointList="1316,608,1300,608" />
+<item itemtype="Tunnel" CircId="E-T-131" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1300,624" rotation="0" label="E-T-131" Name="E_2V5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-132" startpinid="E-U1B-inputInv" endpinid="E-T-131-pin" pointList="1316,624,1300,624" />
+<item itemtype="Tunnel" CircId="E-T-133" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1380,616" rotation="180" label="E-T-133" Name="E_2V5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-134" startpinid="E-U1B-output" endpinid="E-T-133-pin" pointList="1364,616,1380,616" />
+<item itemtype="opAmp" CircId="E-U1A" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1340,696" rotation="0" label="U1.1 +2V5BUFF2" Gain="1000" Out_Imped="1e-14 Ω" Power_Pins="false" Switch_Pins="false" Volt_Pos="12 V" Volt_Neg="-12 V" />
+<item itemtype="Tunnel" CircId="E-T-135" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1300,688" rotation="0" label="E-T-135" Name="E_2V5DIV" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-136" startpinid="E-U1A-inputNinv" endpinid="E-T-135-pin" pointList="1316,688,1300,688" />
+<item itemtype="Tunnel" CircId="E-T-137" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1300,704" rotation="0" label="E-T-137" Name="E_2V5B" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-138" startpinid="E-U1A-inputInv" endpinid="E-T-137-pin" pointList="1316,704,1300,704" />
+<item itemtype="Tunnel" CircId="E-T-139" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1380,696" rotation="180" label="E-T-139" Name="E_2V5B" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-140" startpinid="E-U1A-output" endpinid="E-T-139-pin" pointList="1364,696,1380,696" />
+<item itemtype="Fixed Voltage" CircId="E-U5" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1120,760" rotation="0" label="U5 TL431 +2V495" Voltage="2.495 V" Out="true" />
+<item itemtype="Tunnel" CircId="E-T-141" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1152,760" rotation="180" label="E-T-141" Name="E_A9" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-142" startpinid="E-U5-outnod" endpinid="E-T-141-pin" pointList="1136,760,1152,760" />
+<item itemtype="Resistor" CircId="E-R17" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="440,640" rotation="0" label="R17 470 (pull-up PP)" Resistance="470 Ω" />
+<item itemtype="Fixed Voltage" CircId="E-V-143" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="376,640" rotation="0" label="+5 V" Voltage="5 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-144" startpinid="E-R17-lPin" endpinid="E-V-143-outnod" pointList="424,640,392,640" />
+<item itemtype="Tunnel" CircId="E-T-145" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="472,640" rotation="180" label="E-T-145" Name="PP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-146" startpinid="E-R17-rPin" endpinid="E-T-145-pin" pointList="456,640,472,640" />
+<item itemtype="Resistor" CircId="E-R21" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="640,640" rotation="0" label="R21 10 " Resistance="10 Ω" />
+<item itemtype="Tunnel" CircId="E-T-147" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,640" rotation="0" label="E-T-147" Name="PP" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-148" startpinid="E-R21-lPin" endpinid="E-T-147-pin" pointList="624,640,608,640" />
+<item itemtype="Tunnel" CircId="E-T-149" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,640" rotation="180" label="E-T-149" Name="E_A6" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-150" startpinid="E-R21-rPin" endpinid="E-T-149-pin" pointList="656,640,672,640" />
+<item itemtype="Capacitor" CircId="E-C21" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="640,688" rotation="0" label="C21 100 nF" ShowProp="Capacitance" Capacitance="100 nF" Resistance="1e-06 Ω" InitVolt="0 V" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="E-T-151" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,688" rotation="0" label="E-T-151" Name="E_A6" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-152" startpinid="E-C21-lPin" endpinid="E-T-151-pin" pointList="624,688,608,688" />
+<item itemtype="Ground" CircId="E-G-153" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,704" rotation="0" label="E-G-153" />
+<item itemtype="Connector" uid="E-Con-154" startpinid="E-C21-rPin" endpinid="E-G-153-Gnd" pointList="656,688,672,688" />
+<item itemtype="Resistor" CircId="E-R7" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="440,752" rotation="0" label="R7 100 k" Resistance="100 kΩ" />
+<item itemtype="Fixed Voltage" CircId="E-V-155" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="376,752" rotation="0" label="+14 V" Voltage="14 V" Out="true" />
+<item itemtype="Connector" uid="E-Con-156" startpinid="E-R7-lPin" endpinid="E-V-155-outnod" pointList="424,752,392,752" />
+<item itemtype="Tunnel" CircId="E-T-157" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="472,752" rotation="180" label="E-T-157" Name="E_A3" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-158" startpinid="E-R7-rPin" endpinid="E-T-157-pin" pointList="456,752,472,752" />
+<item itemtype="Resistor" CircId="E-R8" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="640,752" rotation="0" label="R8 10 k" Resistance="10 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-159" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,752" rotation="0" label="E-T-159" Name="E_A3" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-160" startpinid="E-R8-lPin" endpinid="E-T-159-pin" pointList="624,752,608,752" />
+<item itemtype="Ground" CircId="E-G-161" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,768" rotation="0" label="E-G-161" />
+<item itemtype="Connector" uid="E-Con-162" startpinid="E-R8-rPin" endpinid="E-G-161-Gnd" pointList="656,752,672,752" />
+<item itemtype="WaveGen" CircId="E-VGRID" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="420,816" rotation="0" label="Rede ADC_VGRID 60 Hz 2,5+-2,45 V" Out="true" Running="true" Wave_Type="Sine" Freq="60 Hz" Phase="0 _º" Steps="100 _Steps" Duty="50 _%" Always_On="false" Bipolar="false" Floating="false" Semi_Ampli="2.45 V" Mid_Volt="2.5 V" />
+<item itemtype="Tunnel" CircId="E-T-163" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="452,816" rotation="180" label="E-T-163" Name="E_A0" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-164" startpinid="E-VGRID-outnod" endpinid="E-T-163-pin" pointList="436,816,452,816" />
+<item itemtype="WaveGen" CircId="E-IFASE" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="420,880" rotation="0" label="TC fase 60 Hz 2,5+-1,2 V (7,6 A)" Out="true" Running="true" Wave_Type="Sine" Freq="60 Hz" Phase="0 _º" Steps="100 _Steps" Duty="50 _%" Always_On="false" Bipolar="false" Floating="false" Semi_Ampli="1.2 V" Mid_Volt="2.5 V" />
+<item itemtype="Tunnel" CircId="E-T-165" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="452,880" rotation="180" label="E-T-165" Name="E_IFONTE" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-166" startpinid="E-IFASE-outnod" endpinid="E-T-165-pin" pointList="436,880,452,880" />
+<item itemtype="RelaySPST" CircId="E-RLY1" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="640,944" rotation="0" label="RLY1/RLY2 (D2) fase+neutro" Norm_Close="false" DT="false" Poles="1" IOn="0.02 A" IOff="0.01 A" Inductance="0.1 H" Rcoil="100 Ω" ReaStep="0 ns" />
+<item itemtype="Tunnel" CircId="E-T-167" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,944" rotation="0" label="E-T-167" Name="E_RELE" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-168" startpinid="E-RLY1-inductor-lPin" endpinid="E-T-167-pin" pointList="624,944,608,944" />
+<item itemtype="Ground" CircId="E-G-169" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,960" rotation="0" label="E-G-169" />
+<item itemtype="Connector" uid="E-Con-170" startpinid="E-RLY1-inductor-rPin" endpinid="E-G-169-Gnd" pointList="656,944,672,944" />
+<item itemtype="Tunnel" CircId="E-T-171" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,928" rotation="0" label="E-T-171" Name="E_A1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-172" startpinid="E-RLY1-pinP2" endpinid="E-T-171-pin" pointList="624,928,608,928" />
+<item itemtype="Tunnel" CircId="E-T-173" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,928" rotation="180" label="E-T-173" Name="E_IFONTE" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-174" startpinid="E-RLY1-switch0pinN" endpinid="E-T-173-pin" pointList="656,928,672,928" />
+<item itemtype="Resistor" CircId="E-R36" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="440,992" rotation="0" label="R_TC (sem corrente = 2,5 V)" Resistance="100 kΩ" />
+<item itemtype="Tunnel" CircId="E-T-175" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="408,992" rotation="0" label="E-T-175" Name="E_2V5B" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-176" startpinid="E-R36-lPin" endpinid="E-T-175-pin" pointList="424,992,408,992" />
+<item itemtype="Tunnel" CircId="E-T-177" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="472,992" rotation="180" label="E-T-177" Name="E_A1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-178" startpinid="E-R36-rPin" endpinid="E-T-177-pin" pointList="456,992,472,992" />
+<item itemtype="Resistor" CircId="E-R_LED" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="440,1056" rotation="0" label="R LED 330" Resistance="330 Ω" />
+<item itemtype="Tunnel" CircId="E-T-179" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="408,1056" rotation="0" label="E-T-179" Name="E_RELE" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-180" startpinid="E-R_LED-lPin" endpinid="E-T-179-pin" pointList="424,1056,408,1056" />
+<item itemtype="Tunnel" CircId="E-T-181" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="472,1056" rotation="180" label="E-T-181" Name="E_LED" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-182" startpinid="E-R_LED-rPin" endpinid="E-T-181-pin" pointList="456,1056,472,1056" />
+<item itemtype="Led" CircId="E-LED3" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="640,1056" rotation="0" label="LED3 RELE FECHADO" Color="Red" Grounded="false" Threshold="2.4 V" MaxCurrent="0.03 A" Resistance="0.6 Ω" />
+<item itemtype="Tunnel" CircId="E-T-183" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="608,1056" rotation="0" label="E-T-183" Name="E_LED" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-184" startpinid="E-LED3-lPin" endpinid="E-T-183-pin" pointList="624,1056,608,1056" />
+<item itemtype="Ground" CircId="E-G-185" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="672,1072" rotation="0" label="E-G-185" />
+<item itemtype="Connector" uid="E-Con-186" startpinid="E-LED3-rPin" endpinid="E-G-185-Gnd" pointList="656,1056,672,1056" />
+<item itemtype="Voltimeter" CircId="E-V-ADC-VA" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="1140,544" rotation="0" label="V_ADC_VA (A5)" />
+<item itemtype="Tunnel" CircId="E-T-187" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1116,560" rotation="0" label="E-T-187" Name="E_A5" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-188" startpinid="E-V-ADC-VA-lPin" endpinid="E-T-187-pin" pointList="1132,560,1116,560" />
+<item itemtype="Ground" CircId="E-G-189" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="1164,576" rotation="0" label="E-G-189" />
+<item itemtype="Connector" uid="E-Con-190" startpinid="E-V-ADC-VA-rPin" endpinid="E-G-189-Gnd" pointList="1148,560,1164,560" />
+<item itemtype="Voltimeter" CircId="E-V-A1" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="840,896" rotation="0" label="V_ADC_IFASE (A1)" />
+<item itemtype="Tunnel" CircId="E-T-191" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="816,912" rotation="0" label="E-T-191" Name="E_A1" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-192" startpinid="E-V-A1-lPin" endpinid="E-T-191-pin" pointList="832,912,816,912" />
+<item itemtype="Ground" CircId="E-G-193" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="864,928" rotation="0" label="E-G-193" />
+<item itemtype="Connector" uid="E-Con-194" startpinid="E-V-A1-rPin" endpinid="E-G-193-Gnd" pointList="848,912,864,912" />
+<item itemtype="Tunnel" CircId="E-T-195" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-8,120" rotation="0" label="E-T-195" Name="BANCADA_RX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-196" startpinid="Mega-1-0" endpinid="E-T-195-pin" pointList="8,120,-8,120" />
+<item itemtype="Tunnel" CircId="E-T-197" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-8,128" rotation="0" label="E-T-197" Name="BANCADA_TX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-198" startpinid="Mega-1-1" endpinid="E-T-197-pin" pointList="8,128,-8,128" />
+<item itemtype="SerialTerm" CircId="TERM-BANCADA" mainComp="false" Show_Val="false" hflip="-1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="true" Pos="-200,-96" rotation="0" label="SERIAL BANCADA 9600" Baudrate="9600 _Bauds" DataBits="8 _Bits" StopBits="1 _Bits" SerialMon="true" />
+<item itemtype="Tunnel" CircId="E-T-199" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-256,-208" rotation="0" label="E-T-199" Name="EVSE_RX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-200" startpinid="SerialPort-1-pin0" endpinid="E-T-199-pin" pointList="-240,-208,-256,-208" />
+<item itemtype="Tunnel" CircId="E-T-201" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-256,-192" rotation="0" label="E-T-201" Name="EVSE_TX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-202" startpinid="SerialPort-1-pin1" endpinid="E-T-201-pin" pointList="-240,-192,-256,-192" />
+<item itemtype="Tunnel" CircId="E-T-203" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-160,-104" rotation="180" label="E-T-203" Name="BANCADA_RX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-204" startpinid="TERM-BANCADA-pin0" endpinid="E-T-203-pin" pointList="-176,-104,-160,-104" />
+<item itemtype="Tunnel" CircId="E-T-205" mainComp="false" Show_Val="false" hflip="1" vflip="1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Show_id="false" Pos="-160,-88" rotation="180" label="E-T-205" Name="BANCADA_TX" IsBus="false" />
+<item itemtype="Connector" uid="E-Con-206" startpinid="TERM-BANCADA-pin1" endpinid="E-T-205-pin" pointList="-176,-88,-160,-88" />
+</circuit>
