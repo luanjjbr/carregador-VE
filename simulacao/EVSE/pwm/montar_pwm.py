@@ -2,7 +2,7 @@
 Uso: python montar_pwm.py   (gera build/pwm_cp/pwm_cp.ino.hex)"""
 import pathlib, shutil, subprocess
 aqui = pathlib.Path(__file__).resolve().parent
-fw = aqui.parents[3] / "firmware" / "EVSE_Mega"
+fw = aqui.parents[2] / "firmware" / "EVSE_Mega"
 sk = aqui / "build" / "pwm_cp"
 if sk.exists():
     shutil.rmtree(sk)

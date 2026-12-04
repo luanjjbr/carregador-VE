@@ -6,8 +6,7 @@ simulacao/Bancada/circuito_bancada_mega_placa.sim1 sem a "estação" de lá
 (WaveGen +-12 V + 1 kΩ do CP e 3,3 V + 470 Ω do PP), que aqui é o próprio EVSE.
 
 Uso (na raiz do repositório):  python simulacao/EVSE/gerar_circuito_evse.py
-Gera os dois arquivos: (a) circuito_evse_bancada.sim1 (EVSE na COM1, testes do EVSE)
-e (b) circuito_evse_bancada_devsandbox.sim1 (Bancada na COM1, app DevSandbox).
+EVSE na COM1 (testes por script na COM2); a Bancada fica no terminal "SERIAL BANCADA".
 """
 import re
 import xml.etree.ElementTree as ET
@@ -15,12 +14,8 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 ORIGEM = AQUI.parent / "Bancada" / "circuito_bancada_mega_placa.sim1"
-SAIDAS = {"evse": AQUI / "circuito_evse_bancada.sim1",                 # (a) EVSE na COM1
-          "devsandbox": AQUI / "circuito_evse_bancada_devsandbox.sim1",  # (b) Bancada na COM1
-          # Diagnóstico E2: igual ao (a), com o .hex de diag/montar_evse_diag.py
-          "diag": AQUI / "diag" / "circuito_evse_bancada_diag.sim1"}
+SAIDA = AQUI / "circuito_evse_bancada.sim1"
 HEX_EVSE = "../../firmware/EVSE_Mega/build/simulacao/EVSE_Mega.ino.hex"
-HEX_EVSE_DIAG = "evse_status/build/hex/EVSE_Mega.ino.hex"  # relativo a diag/
 
 # Itens da "estação" da Bancada que o EVSE substitui.
 REMOVER = {"V-EST-CP", "R-EST-CP", "V-EST-PP", "R-EST-PP"}
@@ -248,32 +243,18 @@ def montar_evse(g):
     g.voltimetro("V-A1", 2240, 216, "E_A1", "V_ADC_IFASE (A1)")
 
 
-def montar_serial(g, modo):
-    """Só UM Mega usa o SerialPort COM1 (par HHD COM1 <-> COM2); o outro fica
-    num SerialTerm do SimulIDE (9600). Há um único SerialPort no circuito.
-
-    modo "evse"       -> EVSE na COM1 (testes por script na COM2);
-                         Bancada no terminal "SERIAL BANCADA".
-    modo "devsandbox" -> Bancada na COM1 (app DevSandbox na COM2);
-                         EVSE no terminal "SERIAL EVSE".
-    """
+def montar_serial(g):
+    """Só UM Mega usa o SerialPort COM1 (par HHD COM1 <-> COM2): o EVSE (testes por
+    script na COM2). A Bancada fica num SerialTerm do SimulIDE (9600)."""
     g.bloco(0, 0)
     # Bancada (Mega-1): pinos 0/1 nas redes BANCADA_RX / BANCADA_TX
     g.ligar("Mega-1-0", 8, 120, "BANCADA_RX", -1)
     g.ligar("Mega-1-1", 8, 128, "BANCADA_TX", -1)
-    if modo in ("evse", "diag"):
-        com, outro = "EVSE", "BANCADA"
-        g.item("SerialTerm", "TERM-BANCADA", -200, -96, label="SERIAL BANCADA 9600",
-               show_id="true", hflip="-1", Baudrate="9600 _Bauds", DataBits="8 _Bits",
-               StopBits="1 _Bits", SerialMon="true")
-        term, tx, rx = "TERM-BANCADA", (-176, -104), (-176, -88)
-    else:
-        com, outro = "BANCADA", "EVSE"
-        x, y = 1500 - 1800 - 80, -200 + 840 + 128  # ao lado do Mega EVSE
-        g.item("SerialTerm", "TERM-EVSE", x, y, label="SERIAL EVSE 9600", show_id="true",
-               hflip="-1", Baudrate="9600 _Bauds", DataBits="8 _Bits", StopBits="1 _Bits",
-               SerialMon="true")
-        term, tx, rx = "TERM-EVSE", (x + 24, y - 8), (x + 24, y + 8)
+    com, outro = "EVSE", "BANCADA"
+    g.item("SerialTerm", "TERM-BANCADA", -200, -96, label="SERIAL BANCADA 9600",
+           show_id="true", hflip="-1", Baudrate="9600 _Bauds", DataBits="8 _Bits",
+           StopBits="1 _Bits", SerialMon="true")
+    term, tx, rx = "TERM-BANCADA", (-176, -104), (-176, -88)
     # SerialPort-1 (BRIDGE_COM1): pin0 = TX para o RX do Mega, pin1 = RX do TX do Mega
     g.ligar("SerialPort-1-pin0", -240, -208, f"{com}_RX", -1)
     g.ligar("SerialPort-1-pin1", -240, -192, f"{com}_TX", -1)
@@ -282,7 +263,7 @@ def montar_serial(g, modo):
     g.ligar(f"{term}-pin1", rx[0], rx[1], f"{outro}_TX", +1)
 
 
-def gerar(modo):
+def gerar():
     # O SimulIDE grava "&#x3D" sem ";" no rótulo do osciloscópio: corrige para o parser.
     texto_origem = re.sub(r"&#x3D(?!;)", "=", ORIGEM.read_text(encoding="utf-8"))
     raiz = ET.fromstring(texto_origem)
@@ -309,16 +290,11 @@ def gerar(modo):
 
     g = Gerador()
     montar_evse(g)
-    montar_serial(g, modo)
+    montar_serial(g)
     for _, attrs, filho in g.itens:
         el = ET.SubElement(novo, "item", attrs)
         if filho:
             ET.SubElement(el, "mainCompProps", filho)
-
-    if modo == "diag":  # arquivo em diag/: caminhos relativos um nível acima
-        for props in novo.iter("mainCompProps"):
-            prog = props.get("Program", "")
-            props.set("Program", HEX_EVSE_DIAG if prog == HEX_EVSE else "../" + prog)
 
     # Checagem nível 1: CircId único, Ground presente, pinos apontam para CircId existente.
     ids = [i.get("CircId") for i in novo.findall("item") if i.get("CircId")]
@@ -331,13 +307,12 @@ def gerar(modo):
     ET.indent(novo, space="")
     texto = ET.tostring(novo, encoding="unicode").replace("><item", ">\n<item")
     assert len(novo.findall("item[@itemtype='SerialPort']")) == 1, "mais de um SerialPort (COM1)"
-    SAIDAS[modo].write_text(texto + "\n", encoding="utf-8")
-    print(f"OK: {SAIDAS[modo].name} ({len(ids)} componentes)")
+    SAIDA.write_text(texto + "\n", encoding="utf-8")
+    print(f"OK: {SAIDA.name} ({len(ids)} componentes)")
 
 
 def main():
-    for modo in SAIDAS:
-        gerar(modo)
+    gerar()
 
 
 if __name__ == "__main__":

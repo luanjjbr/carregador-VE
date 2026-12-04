@@ -14,8 +14,6 @@ Este guia mostra como simular a **Bancada de Testes de Veículo Elétrico** (Ard
 | :--- | :--- |
 | **`circuito_bancada_mega_placa.sim1`** | **Padrão.** Estação do CP em **+12 V DC + 1 kΩ**, para ler o nível de cada estado no voltímetro `V_CP`. |
 | `circuito_bancada_mega_placa_pwm.sim1` | Mesmo circuito com a estação em **PWM ±12 V, 1 kHz** (Wave Generator), para ver a forma de onda no osciloscópio. O voltímetro mostra uma média, não o nível. |
-| `circuito_bancada_mega.sim1` | Versão editada pelo usuário (mantida; não é a referência da placa). |
-| `circuito_bancada_teste.sim1` | Legado (Arduino Uno, só PP). |
 | `capturas/` | Provas: recortes do esquemático (`esquematico_*.png`), circuito aberto/ligado, tensões medidas. |
 
 O `.hex` é carregado por caminho relativo: `../../firmware/Bancada/build/Bancada.ino.hex`.

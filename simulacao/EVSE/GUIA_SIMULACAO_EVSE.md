@@ -9,11 +9,10 @@
 
 | Arquivo | O que é |
 | :--- | :--- |
-| `gerar_circuito_evse.py` | Gera os dois circuitos a partir de `simulacao/Bancada/circuito_bancada_mega_placa.sim1` (veículo) + a frente analógica da placa EVSE. Rode na raiz: `python simulacao/EVSE/gerar_circuito_evse.py`. |
-| `circuito_evse_bancada.sim1` | **(a) Teste do EVSE:** EVSE na `BRIDGE_COM1`; Bancada no terminal `SERIAL BANCADA 9600`. |
-| `circuito_evse_bancada_devsandbox.sim1` | **(b) Uso com o app DevSandbox:** Bancada na `BRIDGE_COM1`; EVSE no terminal `SERIAL EVSE 9600`. |
+| `gerar_circuito_evse.py` | Gera o circuito a partir de `simulacao/Bancada/circuito_bancada_mega_placa.sim1` (veículo) + a frente analógica da placa EVSE. Rode na raiz: `python simulacao/EVSE/gerar_circuito_evse.py`. |
+| `circuito_evse_bancada.sim1` | **Teste do EVSE:** EVSE na `BRIDGE_COM1`; Bancada no terminal `SERIAL BANCADA 9600`. |
 | `capturas/` | Capturas só da janela do SimulIDE. |
-| `diag/` | Diagnósticos, fora do firmware padrão (seção 7): `rx_adc/` + `circuito_diag_rx_adc.sim1` (E1); `evse_status/diag_status.cpp` + `montar_evse_diag.py` + `circuito_evse_bancada_diag.sim1` (E2). Os `build/` são ignorados pelo git. |
+| `pwm/` | Teste do PWM do CP com o driver real (`cp_pwm.cpp` + `iec61851.cpp`, sem FreeRTOS/serial). `python simulacao/EVSE/pwm/montar_pwm.py` compila; abrir `pwm/circuito_pwm_cp.sim1`. Com `FIXO_32A 1` gera 53,3 % a 1 kHz. |
 
 Regra da ponte serial: o HHD gratuito tem só o par **COM1 ↔ COM2**. Cada circuito tem
 **um único** `SerialPort` (COM1), ligado a um Mega; o outro Mega fica num `SerialTerm`.
@@ -47,11 +46,11 @@ preciso outro TC ou outro burden (**PENDENTE**, decisão do usuário). Em `confi
 ## 3. Abrir e ligar
 
 1. HHD Virtual Serial Port Tools: par `COM1 ↔ COM2` ativo.
-2. `simulide.exe` **1.1.0-SR2** → `Ctrl+O` → o circuito (a) ou (b) → **Power Circuit**.
+2. `simulide.exe` **1.1.0-SR2** → `Ctrl+O` → `circuito_evse_bancada.sim1` → **Power Circuit**.
    O console mostra `Firmware successfully loaded` (2×) e `Connected to COM1`.
-3. (a) script/terminal na **COM2, 9600** fala com o EVSE; a Bancada é comandada pelo
+3. Script/terminal na **COM2, 9600** fala com o EVSE; a Bancada é comandada pelo
    terminal `SERIAL BANCADA 9600` (`Send Text` + **Send Value = 10**, porque a Bancada só executa com `\n`).
-   (b) app DevSandbox na **COM2, 9600** (Bancada); o EVSE fica no terminal `SERIAL EVSE 9600`.
+   Para usar o app DevSandbox, abra `simulacao/Bancada/circuito_bancada_mega_placa.sim1` (só a Bancada, na COM1).
 
 ## 4. Circuito (frente analógica da placa)
 
@@ -74,10 +73,10 @@ preciso outro TC ou outro burden (**PENDENTE**, decisão do usuário). Em `confi
 
 | Cenário | Resultado | Medido |
 | :--- | :--- | :--- |
-| Abrir/ligar (a) e (b) | **passou** | `capturas/00a_config_a_evse_com1.png`, `00b_config_b_bancada_com1.png` |
+| Abrir/ligar | **passou** | `capturas/00a_config_a_evse_com1.png` |
 | A — sem veículo, +12 V | **passou** | V_CP 11,92 V; A5 4,944 V; CP 11,9 V (A), relé ABERTO |
 | `SET_I=16`, `STATUS` | **passou só byte a byte (60 ms) e não sempre** | `OK: I_evse = 16 A`; STATUS completo (~600 bytes, stack da comunicação 118/512) |
-| B — PWM min(I_evse, I_cabo) | **falhou no SimulIDE** | a Bancada executa `cabo 4` / `estado bx` (V_CP 8,858 V, PP 1,624 V), mas o EVSE lê PP = 1022 (5 V) e para por inteiro: nem o controle leva o CP a −12 V (`capturas/diag_e2_apos_estado_B.png`) |
+| B — PWM min(I_evse, I_cabo) | **falhou no SimulIDE** | a Bancada executa `cabo 4` / `estado bx` (V_CP 8,858 V, PP 1,624 V), mas o EVSE lê PP = 1022 (5 V) e para por inteiro: nem o controle leva o CP a −12 V |
 | C, volta a B e A, PP 13/20/32/63 A, E, sobrecorrente 4×, `REARMAR` | **não executados** (dependem de B) | — |
 
 A Bancada é comandada pelo terminal dela (`Send Text` + `Send Value` = 10). Na automação,
@@ -97,33 +96,31 @@ isso foi feito por UI Automation, sem teclado.
    e não do firmware nem do ADC.
 4. **RMS da rede instável e parada em B**: ver o E2 (seção 7).
 
-## 7. Diagnósticos (fora do firmware padrão)
+## 7. Diagnósticos (removidos do repositório em 2026-12-03)
 
-### E1 — RX mínima (`diag/rx_adc/rx_adc.ino`, `diag/circuito_diag_rx_adc.sim1`)
+> Os arquivos dos diagnósticos E1 e E2 (`diag/`, circuitos, scripts e capturas) foram apagados na limpeza;
+> continuam no histórico do git (commit `579b4e2`). Os resultados ficam registrados abaixo.
+
+### E1 — RX mínima
 
 Um Mega com FreeRTOS: a task "adc" (prioridade 2) e a task "eco" (prioridade 1) devolvem cada
-byte recebido (RX pela HardwareSerial) por polling do UDRE0. Para gerar e testar:
-`python simulacao/EVSE/diag/gerar_circuito_diag.py [--sem-adc | --sem-carga]`, depois
-abrir o circuito, ligar e mandar uma rajada de 36 bytes pela COM2.
+byte recebido (RX pela HardwareSerial) por polling do UDRE0; rajada de 36 bytes pela COM2.
 
 | Variante | Task "adc" | Eco de 36 bytes |
 | :--- | :--- | :--- |
 | padrão | ~35 ms de `analogRead` (prescaler /32) + 1 tick | **0** |
 | `SEM_ADC` | ~35 ms de laço ocupado em `micros()` + 1 tick | **0** |
-| `SEM_CARGA` | só `vTaskDelay(3)` | **16** e depois nada (`capturas/diag_e1_rx_sem_carga.png`) |
+| `SEM_CARGA` | só `vTaskDelay(3)` | **16** e depois nada |
 
 **Conclusão:** mesmo sem ADC e sem carga, o SimulIDE 1.1.0-SR2 perde bytes de RX com FreeRTOS.
 É limitação do simulador, e a investigação da RX foi encerrada. A Bancada funciona porque
 lê linhas curtas e o app espera a resposta. Em hardware real não há evidência de problema.
 
-### E2 — STATUS periódico sem RX (`diag/evse_status/`, `diag/circuito_evse_bancada_diag.sim1`)
+### E2 — STATUS periódico sem RX
 
-`python simulacao/EVSE/diag/montar_evse_diag.py` copia o firmware para
-`diag/evse_status/build/EVSE_Mega/`, junta `diag_status.cpp` (uma task criada num construtor
-estático que imprime `#D ...` a cada 2 s pela `saida_serial`) e compila. O firmware padrão
-não muda.
+Firmware padrão + uma task de diagnóstico que imprime `#D ...` a cada 2 s pela `saida_serial`.
 
-Resultado (configuração (a), Bancada pelo terminal dela):
+Resultado (Bancada pelo terminal dela):
 
 ```
 #D t=1 E=A m=0 cp=11.9/11.9 A o=0 d=0.0 r=0 ie=0.0 Vr=147.1 If=0.00 pp=1022 Ic=0 n=125
