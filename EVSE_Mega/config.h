@@ -7,10 +7,29 @@
 
 #include <stdint.h>
 
-// --- Bluetooth -----------------------------------------------------------------
+// --- Bluetooth (módulo externo HC no conector P19) -----------------------------
 // Decisão do usuário (2026-12-03): por enquanto a montagem NÃO terá Bluetooth.
+//
+// COMO ATIVAR:
+//   1. Encaixe o módulo HC (HC-05/HC-06) no conector P19 da placa.
+//   2. Deixe o módulo em MODO DADOS: retire o resistor/jumper SB11 (BT_EN)
+//      — nota do esquemático (com BT_EN alto ele entra em modo AT, 38400).
+//   3. Configure o módulo para 115200 bps (o padrão de fábrica costuma ser 9600;
+//      ajuste uma vez pelo modo AT, ex.: AT+UART=115200,0,0 no HC-05).
+//   4. Troque abaixo para:  #define USAR_BLUETOOTH 1   e regrave o Mega.
+//
+// O QUE O BLUETOOTH FAZ COM 1 (Serial1: D18 TX1 / D19 RX1, 115200 bps):
+//   - Liga o módulo pelo D17 (BT_PWR) depois da calibração do Vref
+//     (o BT fica desligado durante a medição do A9, nota do esquemático).
+//   - Aceita os mesmos comandos da USB: SET_I=xx (6-63 A, grava na EEPROM)
+//     e STATUS; a resposta volta pelo próprio Bluetooth.
+//   - Envia sozinho uma linha a cada mudança de estado, igual à USB:
+//     [EVSE] Estado X | CP ... | Rele ABERTO/FECHADO | Falha: ...
+//   - Não envia o banner de inicialização nem as mensagens do encoder
+//     (essas só vão para a USB).
+//
 // 0 = código do BT fica no projeto, mas não é compilado; D17 fica em LOW
-//     (módulo desligado) e SET_I/STATUS só pela USB. 1 = religa o BT (Serial1).
+//     (módulo desligado) e SET_I/STATUS só pela USB.
 #define USAR_BLUETOOTH 0
 
 // --- Geração do CP -----------------------------------------------------------
