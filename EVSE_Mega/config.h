@@ -14,11 +14,11 @@
 //   1. Encaixe o módulo HC (HC-05/HC-06) no conector P19 da placa.
 //   2. Deixe o módulo em MODO DADOS: retire o resistor/jumper SB11 (BT_EN)
 //      — nota do esquemático (com BT_EN alto ele entra em modo AT, 38400).
-//   3. Configure o módulo para 115200 bps (o padrão de fábrica costuma ser 9600;
-//      ajuste uma vez pelo modo AT, ex.: AT+UART=115200,0,0 no HC-05).
+//   3. Confirme que o módulo está em 9600 bps (padrão de fábrica do HC-06 e do
+//      HC-05 em modo dados; se foi alterado, no HC-05: AT+UART=9600,0,0).
 //   4. Troque abaixo para:  #define USAR_BLUETOOTH 1   e regrave o Mega.
 //
-// O QUE O BLUETOOTH FAZ COM 1 (Serial1: D18 TX1 / D19 RX1, 115200 bps):
+// O QUE O BLUETOOTH FAZ COM 1 (Serial1: D18 TX1 / D19 RX1, BAUD_BLUETOOTH):
 //   - Liga o módulo pelo D17 (BT_PWR) depois da calibração do Vref
 //     (o BT fica desligado durante a medição do A9, nota do esquemático).
 //   - Aceita os mesmos comandos da USB: SET_I=xx (6-63 A, grava na EEPROM)
@@ -31,6 +31,8 @@
 // 0 = código do BT fica no projeto, mas não é compilado; D17 fica em LOW
 //     (módulo desligado) e SET_I/STATUS só pela USB.
 #define USAR_BLUETOOTH 0
+
+const uint32_t BAUD_BLUETOOTH = 9600;  // escolha do usuário (padrão do módulo HC)
 
 // --- Geração do CP -----------------------------------------------------------
 // PENDENTE: polaridade nunca medida — medir com osciloscópio se D11 alto dá +12 V ou −12 V

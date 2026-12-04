@@ -69,7 +69,7 @@ void setup() {
   calibracao.cp = CP_INVALIDO;
   calibrar_vref_com_bt_desligado(&calibracao);
 #if USAR_BLUETOOTH
-  Serial1.begin(115200);
+  Serial1.begin(BAUD_BLUETOOTH);
 #endif
 
   const float i_evse = persistencia_carregar_i_evse();

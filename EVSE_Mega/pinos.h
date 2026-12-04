@@ -30,6 +30,6 @@ const uint8_t PINO_ENC_CLK      = 10; // PB4 / PCINT4
 const uint8_t PINO_ENC_DT       = 9;  // PH6 (sem PCINT: lido dentro da ISR do CLK)
 const uint8_t PINO_ENC_SW       = 8;  // PH5 (botão, ativo em LOW)
 
-// --- Bluetooth: Serial1 (D18 TX1 / D19 RX1), 115200 bps ----------------------
+// --- Bluetooth: Serial1 (D18 TX1 / D19 RX1), 9600 bps ------------------------
 
 #endif // PINOS_H
