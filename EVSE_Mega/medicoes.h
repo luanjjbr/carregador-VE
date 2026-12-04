@@ -31,7 +31,7 @@ struct Medicoes {
   uint16_t sequencia;
 };
 
-// Mede A9 (TL431, 2,495 V) e calcula a correção do Vref do ADC.
+// Chamar com o BT desligado (nota do esquemático): mede A9 (TL431).
 void medicoes_calibrar_vref(Medicoes *m);
 
 void medicoes_ler_cp(Medicoes *m);          // ~1,2 ms

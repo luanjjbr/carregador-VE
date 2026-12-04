@@ -1,5 +1,5 @@
 // ============================================================================
-// comandos.cpp — SET_I / STATUS no Serial (USB), encoder e eventos.
+// comandos.cpp — SET_I / STATUS no Serial e no Serial1, encoder e eventos.
 // Sem String: textos em F() (flash) e buffers estáticos.
 // ============================================================================
 #include "comandos.h"
@@ -11,6 +11,9 @@
 #include "config.h"
 
 static BufferLinha linha_usb;
+#if USAR_BLUETOOTH
+static BufferLinha linha_bt;
+#endif
 static EstadoControle ultimo_relatado;
 static bool relatou_algum = false;
 
@@ -147,10 +150,16 @@ void comandos_anunciar(Print &saida) {
 
 void comandos_iniciar() {
   linha_iniciar(&linha_usb);
+#if USAR_BLUETOOTH
+  linha_iniciar(&linha_bt);
+#endif
 }
 
 void comandos_atender_portas() {
   atender(Serial, &linha_usb);
+#if USAR_BLUETOOTH
+  atender(Serial1, &linha_bt);
+#endif
 }
 
 // Giro ajusta I_evse na hora; o botão grava na EEPROM (poupa a EEPROM).
@@ -179,7 +188,11 @@ void comandos_relatar_eventos() {
   if (!mudou) return;
   ultimo_relatado = atual;
   relatou_algum = true;
+#if USAR_BLUETOOTH
+  Print *portas[] = {&Serial, &Serial1};
+#else
   Print *portas[] = {&Serial};
+#endif
   for (uint8_t i = 0; i < sizeof(portas) / sizeof(portas[0]); i++) {
     Print &p = *portas[i];
     p.print(F("[EVSE] Estado ")); p.print(nome_estado(atual.estado));

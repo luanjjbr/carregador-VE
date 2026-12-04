@@ -23,10 +23,13 @@ const uint8_t PINO_ADC_2V495    = A9; // +2V495: TL431, correção do Vref do AD
 // --- Saídas digitais ---------------------------------------------------------
 const uint8_t PINO_PWM_CP       = 11; // GPIO_PWM_D11 = OC1A (PB5), Timer1
 const uint8_t PINO_RELE         = 2;  // GPIO_RLY: Q1 D882 -> RLY1 (fase) + RLY2 (neutro)
+const uint8_t PINO_BT_ENERGIA   = 17; // D17_BTPWR: HIGH -> Q7 (NPN) conduz -> Q8 (PNP) liga o +5Vcomm do BT
 
 // --- Encoder PEC11R-4015F-S0024 (pull-up 10k + RC 100 nF em cada linha) -----
 const uint8_t PINO_ENC_CLK      = 10; // PB4 / PCINT4
 const uint8_t PINO_ENC_DT       = 9;  // PH6 (sem PCINT: lido dentro da ISR do CLK)
 const uint8_t PINO_ENC_SW       = 8;  // PH5 (botão, ativo em LOW)
+
+// --- Bluetooth: Serial1 (D18 TX1 / D19 RX1), 115200 bps ----------------------
 
 #endif // PINOS_H
