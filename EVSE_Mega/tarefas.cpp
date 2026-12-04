@@ -6,7 +6,7 @@
 //   publica no painel e acorda o controle por task notification (~50 ms/ciclo).
 // - controle: máquina de estados a cada medição nova; sem medição em
 //   TIMEOUT_LEITURA_MS -> falha (relé aberto, CP em -12 V).
-// - comunicação: única task que usa Serial e Serial1 (dispensa mutex da serial).
+// - comunicação: única task que usa o Serial (dispensa mutex da serial).
 // ============================================================================
 #include <Arduino.h>
 #include <Arduino_FreeRTOS.h>

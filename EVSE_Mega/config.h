@@ -7,12 +7,6 @@
 
 #include <stdint.h>
 
-// --- Bluetooth -----------------------------------------------------------------
-// Decisão do usuário (2026-12-03): por enquanto a montagem NÃO terá Bluetooth.
-// 0 = código do BT fica no projeto, mas não é compilado; D17 fica em LOW
-//     (módulo desligado) e SET_I/STATUS só pela USB. 1 = religa o BT (Serial1).
-#define USAR_BLUETOOTH 0
-
 // --- Geração do CP -----------------------------------------------------------
 // PENDENTE: polaridade nunca medida — medir com osciloscópio se D11 alto dá +12 V ou −12 V
 // 0 = D11 alto -> CP +12 V | 1 = D11 alto -> CP -12 V (comparador U11.1 inversor)

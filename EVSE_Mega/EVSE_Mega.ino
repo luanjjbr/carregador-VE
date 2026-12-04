@@ -15,7 +15,7 @@
 //   medicoes.*                ADC: CP máx/mín, PP, +14 V, RMS rede/TCs
 //   painel.*                  dados compartilhados (mutex)
 //   encoder.*, persistencia.* encoder PEC11R e EEPROM
-//   comandos.*                Serial (USB) e Serial1 (BT, só com USAR_BLUETOOTH 1)
+//   comandos.*                Serial (USB)
 //   tarefas.*                 tasks leitura / controle / comunicação
 //   lcd_colega.cpp            LCD do colega, todo comentado
 //
@@ -49,17 +49,6 @@ static void parar_com_erro(const __FlashStringHelper *mensagem) {
   for (;;) {}
 }
 
-// Nota do esquemático: desligar o BT durante a calibração do ADC.
-static void calibrar_vref_com_bt_desligado(Medicoes *m) {
-  digitalWrite(PINO_BT_ENERGIA, LOW);
-  pinMode(PINO_BT_ENERGIA, OUTPUT);
-  medicoes_calibrar_vref(m);
-#if USAR_BLUETOOTH
-  digitalWrite(PINO_BT_ENERGIA, HIGH);  // liga o +5Vcomm do módulo BT
-#endif
-  // Sem BT (USAR_BLUETOOTH 0): D17 continua em LOW, módulo desligado.
-}
-
 void setup() {
   rele_iniciar();      // relé aberto antes de tudo
   cp_pwm_iniciar();    // CP em +12 V (estado A)
@@ -67,10 +56,7 @@ void setup() {
 
   static Medicoes calibracao;
   calibracao.cp = CP_INVALIDO;
-  calibrar_vref_com_bt_desligado(&calibracao);
-#if USAR_BLUETOOTH
-  Serial1.begin(115200);
-#endif
+  medicoes_calibrar_vref(&calibracao);
 
   const float i_evse = persistencia_carregar_i_evse();
   if (!painel_iniciar(i_evse)) parar_com_erro(F("ERRO: sem heap para o mutex"));
