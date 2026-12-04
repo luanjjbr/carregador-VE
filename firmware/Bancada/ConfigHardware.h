@@ -69,7 +69,7 @@
 // Driver: Dxx -> 1k -> S8050 -> bobina SRD-05VDC (ativo em HIGH).
 // Cada ramo é uma árvore "habilita (EN) + seletor (SEL)": o SEL só atua com o
 // seu EN ligado; NC do SEL = tap nominal, NO = tap inferior. Ver
-// lib/EmuladorVeiculoCP/TabelaEstadosCP.h e docs/pinout.md.
+// TabelaEstadosCP.h.
 #if defined(PLACA_MEGA) || defined(__AVR_ATmega2560__)
     #define PINO_CP_K_PE      30   // RLY6  (S7): C-NO liga o retorno ao PE (aberto = AX, 12 V)
     #define PINO_CP_K_FALHA   31   // RLY1  (S8): C-NO liga o CP (antes do diodo) ao R29 120R (Estado E)

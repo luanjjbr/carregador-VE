@@ -9,7 +9,7 @@ Firmware e material de projeto de um carregador de veículo elétrico **Modo 3 (
 | `firmware/EVSE_Mega/` | **Firmware principal** do carregador (FreeRTOS): PWM do CP em D11, máquina de estados A–F, relés, PP, RMS de rede e corrente, `SET_I`/`STATUS`/`REARMAR`. Abrir `EVSE_Mega.ino` na Arduino IDE (placa *Arduino Mega 2560*, biblioteca *FreeRTOS* de Richard Barry). |
 | `firmware/EVSE_Mega/teste_nativo/` | Teste da lógica pura no PC (máquina de estados, IEC, conversões, comandos). |
 | `firmware/Leitura_e_conversoes/` | Primeira versão (só leitura dos sensores). Histórico. |
-| `firmware/Bancada/` | Firmware da **bancada de testes** que emula o veículo (CP/PP, relés D22–D31). Abrir `Bancada.ino` na Arduino IDE. Cópia do `dev-sandbox`, convertida de PlatformIO para .ino. |
+| `firmware/Bancada/` | Firmware da **bancada de testes** que emula o veículo (CP/PP, relés D22–D31). Abrir `Bancada.ino` na Arduino IDE. Só o sketch (.ino + .cpp/.h); placa Mega 2560, biblioteca FreeRTOS (Richard Barry). Documentação, LTSpice e testes ficam no `dev-sandbox`. |
 | `simulacao/Bancada/` | Simulação da bancada no SimulIDE. Cópia do `dev-sandbox`. |
 | `docs/` | Esquemático `Schematic_EVSEMode3_2026-09-24.pdf` e PDFs da bancada. O zip de normas fica só local (fora do Git). |
 

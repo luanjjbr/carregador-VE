@@ -7,7 +7,7 @@
  *             relés (bitmask) e parser do argumento do comando "estado".
  *             Sem dependência do Arduino (verificável em tempo de compilação).
  * Fonte da tabela: esquemático EasyEDA bancada_de_teste_reles_corrigido
- *                  (placa real), tabela2_estados_cp.csv, docs/pinout.md
+ *                  (placa real); tabelas e pinout no repositório dev-sandbox
  * ============================================================================
  */
 
