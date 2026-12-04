@@ -85,7 +85,7 @@ isso foi feito por UI Automation, sem teclado.
 ## 6. Problemas encontrados no SimulIDE
 
 1. **TX > 64 bytes trava (resolvido no firmware):** a TX passou a usar
-   `saida_serial.*` (polling do UDRE + `taskYIELD`, mesmo padrão da `lib/SaidaSerial` da Bancada).
+   `saida_serial.*` (polling do UDRE + `taskYIELD`, mesmo padrão da `SaidaSerial` do `Bancada.ino`).
    A RX continua na `Serial`.
 2. **Task de comunicação com 320 bytes de stack para no meio da 1ª linha de evento**,
    embora o STATUS indique ~200 bytes livres; com 512 (e 768) roda normal. A stack subiu para
