@@ -1,0 +1,89 @@
+// ============================================================================
+// EVSE_Mega — Firmware unificado do carregador VE (IEC 61851-1, modo 3)
+// Arduino Mega 2560 + Arduino_FreeRTOS. Placa: Sheet_PCBCharger REV 1.0.
+// Bases: Leitura_e_conversoes.ino (usuário, FreeRTOS) + código do colega
+// (PWM do CP, PP, EEPROM, LCD). Fonte de verdade: auditoria
+// 2026-12-03_relatorio_esquematico_carregador-VE.md.
+//
+// Módulos:
+//   pinos.h / config.h        mapa de pinos e constantes
+//   iec61851.*                regras da norma (puro)
+//   conversoes.*              ADC -> grandezas (puro)
+//   maquina_estados.*         A/B/C/D/falha (puro, testado em teste_nativo/)
+//   interpretador_comandos.*  SET_I / STATUS (puro, testado em teste_nativo/)
+//   cp_pwm.*                  Timer1 OC1A (D11) e relé (D2)
+//   medicoes.*                ADC: CP máx/mín, PP, +14 V, RMS rede/TCs
+//   painel.*                  dados compartilhados (mutex)
+//   encoder.*, persistencia.* encoder PEC11R e EEPROM
+//   comandos.*                Serial (USB) e Serial1 (BT)
+//   tarefas.*                 tasks leitura / controle / comunicação
+//   lcd_colega.cpp            LCD do colega, todo comentado
+//
+// ---------------------------------------------------------------------------
+// PENDÊNCIAS
+// PENDENTE: polaridade do CP nunca medida — medir com osciloscópio se D11 alto
+//           dá +12 V ou −12 V e ajustar CP_PWM_INVERTIDO (config.h).
+// PENDENTE: C18 = 1 nF/2 kV no esquemático × nota "300 pF máximo segundo
+//           IEC 61851" (C_s + C_cabo <= 3,1 nF). Hardware; não muda o código.
+// PENDENTE: FATOR_TRANSFORMADOR 8,89 — calibrar na bancada (config.h).
+// PENDENTE: RELACAO_TC_IFASE / RELACAO_TC_IDIFF = 1000 — confirmar modelo e
+//           relação dos TCs; conferir se fase e neutro passam pelo TC2 (config.h).
+// PENDENTE: MARGEM_SOBRECORRENTE 1,10 — confirmar a margem (config.h).
+// PENDENTE: ENCODER_SENTIDO — confirmar o sentido de giro (config.h).
+// ---------------------------------------------------------------------------
+#include <Arduino_FreeRTOS.h>
+#include "pinos.h"
+#include "config.h"
+#include "cp_pwm.h"
+#include "medicoes.h"
+#include "painel.h"
+#include "persistencia.h"
+#include "encoder.h"
+#include "comandos.h"
+#include "tarefas.h"
+
+static void parar_com_erro(const __FlashStringHelper *mensagem) {
+  rele_definir(false);
+  cp_pwm_aplicar(MODO_CP_MENOS_12V, 0.0f);
+  Serial.println(mensagem);
+  for (;;) {}
+}
+
+// Nota do esquemático: desligar o BT durante a calibração do ADC.
+static void calibrar_vref_com_bt_desligado(Medicoes *m) {
+  digitalWrite(PINO_BT_ENERGIA, LOW);
+  pinMode(PINO_BT_ENERGIA, OUTPUT);
+  medicoes_calibrar_vref(m);
+  digitalWrite(PINO_BT_ENERGIA, HIGH);  // liga o +5Vcomm do módulo BT
+}
+
+void setup() {
+  rele_iniciar();      // relé aberto antes de tudo
+  cp_pwm_iniciar();    // CP em +12 V (estado A)
+  Serial.begin(115200);
+
+  static Medicoes calibracao;
+  calibracao.cp = CP_INVALIDO;
+  calibrar_vref_com_bt_desligado(&calibracao);
+  Serial1.begin(115200);
+
+  const float i_evse = persistencia_carregar_i_evse();
+  if (!painel_iniciar(i_evse)) parar_com_erro(F("ERRO: sem heap para o mutex"));
+  painel_publicar_medicoes(&calibracao);
+  encoder_iniciar();
+
+  Serial.println(F("=================================================="));
+  Serial.println(F("  EVSE MEGA - IEC 61851-1 modo 3 (FreeRTOS)"));
+  Serial.println(F("=================================================="));
+  Serial.print(F("  Vref ADC: ")); Serial.print(calibracao.volts_por_contagem * 1023.0f, 3);
+  Serial.println(calibracao.vref_ok ? F(" V (TL431 OK)") : F(" V (TL431 fora; nominal)"));
+  Serial.print(F("  I_evse: ")); Serial.print(i_evse, 0); Serial.println(F(" A"));
+  comandos_anunciar(Serial);
+
+  if (!tarefas_criar()) parar_com_erro(F("ERRO: sem heap para as tasks"));
+  // O scheduler do Arduino_FreeRTOS inicia ao sair do setup().
+}
+
+void loop() {
+  // Vazio: chamado pela idle task do FreeRTOS.
+}
