@@ -28,7 +28,7 @@
 // PENDENTE: FATOR_TRANSFORMADOR 8,89 — calibrar na bancada (config.h).
 // PENDENTE: RELACAO_TC_IFASE / RELACAO_TC_IDIFF = 1000 — confirmar modelo e
 //           relação dos TCs; conferir se fase e neutro passam pelo TC2 (config.h).
-// PENDENTE: MARGEM_SOBRECORRENTE 1,10 — confirmar a margem (config.h).
+// DECIDIDO: MARGEM_SOBRECORRENTE 1,10 até calibrar o TC (config.h).
 // PENDENTE: ENCODER_SENTIDO — confirmar o sentido de giro (config.h).
 // ---------------------------------------------------------------------------
 #include <Arduino_FreeRTOS.h>

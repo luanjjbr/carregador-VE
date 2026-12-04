@@ -87,7 +87,7 @@ const int EEPROM_ENDERECO_I    = 0;         // float, mesmo layout do código do
 
 // --- Máquina de estados --------------------------------------------------------
 const uint8_t CONFIRMACOES_CP        = 2;     // leituras iguais para fechar o relé ou declarar falha
-const float MARGEM_SOBRECORRENTE     = 1.10f; // PENDENTE: confirmar margem (corrente > 110 % da informada)
+const float MARGEM_SOBRECORRENTE     = 1.10f; // DECIDIDO (usuário, 2026-12-03): 110 % até calibrar o TC; depois avaliar 105 %
 const uint32_t TEMPO_SOBRECORRENTE_MS = 2500; // < 3 s, contando a latência da leitura
 const uint32_t TEMPO_ADAPTACAO_VE_MS = 5000;  // IEC 61851-1: o VE tem 5 s para seguir um duty menor
 const uint32_t TEMPO_FALHA_MS        = 5000;  // CP em -12 V antes de rearmar em A
