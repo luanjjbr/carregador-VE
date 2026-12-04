@@ -23,8 +23,8 @@
 // PENDÊNCIAS
 // PENDENTE: polaridade do CP nunca medida — medir com osciloscópio se D11 alto
 //           dá +12 V ou −12 V e ajustar CP_PWM_INVERTIDO (config.h).
-// PENDENTE: C18 = 1 nF/2 kV no esquemático × nota "300 pF máximo segundo
-//           IEC 61851" (C_s + C_cabo <= 3,1 nF). Hardware; não muda o código.
+// DECIDIDO (usuário, 2026-12-03): C18 fica 1 nF/2 kV como no esquemático
+//           (a nota cita 300 pF; com 1 nF o cabo pode ter até ~2,1 nF).
 // PENDENTE: FATOR_TRANSFORMADOR 8,89 — calibrar na bancada (config.h).
 // PENDENTE: RELACAO_TC_IFASE / RELACAO_TC_IDIFF = 1000 — confirmar modelo e
 //           relação dos TCs; conferir se fase e neutro passam pelo TC2 (config.h).
