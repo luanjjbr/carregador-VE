@@ -182,6 +182,90 @@ static void teste_sobrecorrente() {
   VERIFICA(t - reducao >= TEMPO_ADAPTACAO_VE_MS);
 }
 
+// Leva ao carregamento a partir de A SEM maquina_iniciar (guarda o contador).
+static void reconectar_e_carregar(MaquinaEstados *m, uint32_t *t) {
+  EntradasMaquina e = base(*t);
+  e.cp = CP_B; e.agora_ms = (*t += 50); passo(m, e);
+  e.agora_ms = (*t += 50); passo(m, e);
+  e.cp = CP_C; e.agora_ms = (*t += 50); passo(m, e);
+  e.agora_ms = (*t += 50); passo(m, e);
+}
+
+static void provocar_sobrecorrente(MaquinaEstados *m, uint32_t *t) {
+  EntradasMaquina e = base(*t); e.cp = CP_C; e.i_fase = 30.0f;
+  *t += TEMPO_ADAPTACAO_VE_MS;
+  const uint32_t limite = *t + 10000;
+  while (m->estado != EVSE_FALHA && *t < limite) { e.agora_ms = (*t += 50); passo(m, e); }
+}
+
+// Passa o tempo de falha; com o VE ainda conectado a leitura seria F (-12 V).
+static void esperar_rearme(MaquinaEstados *m, uint32_t *t) {
+  EntradasMaquina e = base(*t); e.cp = CP_F;
+  e.agora_ms = (*t += TEMPO_FALHA_MS + 50); passo(m, e);
+}
+
+static void teste_rearme_limitado() {
+  MaquinaEstados m; uint32_t t = 0;
+  ate_carregando(&m, &t);
+  for (uint8_t i = 1; i <= LIMITE_REARMES_AUTOMATICOS; i++) {
+    provocar_sobrecorrente(&m, &t);
+    VERIFICA(m.estado == EVSE_FALHA && m.motivo == FALHA_SOBRECORRENTE && !m.travada);
+    VERIFICA(m.falhas_graves == i);
+    esperar_rearme(&m, &t);
+    VERIFICA(m.estado == EVSE_A && m.falhas_graves == i);   // rearme automático
+    reconectar_e_carregar(&m, &t);
+    VERIFICA(m.saida.rele);
+  }
+  provocar_sobrecorrente(&m, &t);                            // 4ª: trava
+  VERIFICA(m.estado == EVSE_FALHA && m.travada);
+  esperar_rearme(&m, &t);
+  t += 60000; esperar_rearme(&m, &t);
+  VERIFICA(m.estado == EVSE_FALHA && m.travada && !m.saida.rele);
+  VERIFICA(m.saida.modo == MODO_CP_MENOS_12V);
+
+  // Leitura parada enquanto travada: continua travada e com o motivo original.
+  maquina_forcar_falha(&m, FALHA_LEITURA_PARADA, t);
+  VERIFICA(m.travada && m.motivo == FALHA_SOBRECORRENTE);
+
+  VERIFICA(maquina_rearmar_manual(&m));                      // botão 3 s / REARMAR
+  VERIFICA(m.estado == EVSE_A && !m.travada && m.falhas_graves == 0);
+  VERIFICA(m.saida.modo == MODO_CP_MAIS_12V);
+}
+
+static void teste_falhas_leves_nao_travam() {
+  MaquinaEstados m; uint32_t t = 0;
+  maquina_iniciar(&m);
+  for (int i = 0; i < 6; i++) {
+    EntradasMaquina e = base(t); e.cp = CP_E;
+    e.agora_ms = (t += 50); passo(&m, e); e.agora_ms = (t += 50); passo(&m, e);
+    VERIFICA(m.estado == EVSE_FALHA && m.motivo == FALHA_CP_E && !m.travada);
+    esperar_rearme(&m, &t);
+    VERIFICA(m.estado == EVSE_A);
+  }
+  VERIFICA(m.falhas_graves == 0);
+}
+
+static void teste_desconexao_zera_contador() {
+  MaquinaEstados m; uint32_t t = 0;
+  ate_carregando(&m, &t);
+  provocar_sobrecorrente(&m, &t);
+  esperar_rearme(&m, &t);
+  VERIFICA(m.falhas_graves == 1);
+  EntradasMaquina e = base(t); e.cp = CP_A;                  // VE desconectado
+  e.agora_ms = (t += 50); passo(&m, e); e.agora_ms = (t += 50); passo(&m, e);
+  VERIFICA(m.falhas_graves == 0);
+
+  // Diodo ausente também conta como falha grave.
+  e = base(t); e.cp = CP_B; e.agora_ms = (t += 50); passo(&m, e);
+  e.modo_na_medicao = MODO_CP_PWM; e.cp_v_min = -8.8f;
+  e.agora_ms = (t += 50); maquina_passo(&m, &e); e.agora_ms = (t += 50); maquina_passo(&m, &e);
+  VERIFICA(m.motivo == FALHA_DIODO && m.falhas_graves == 1);
+
+  // Rearme manual fora de falha só zera o contador.
+  maquina_iniciar(&m); m.falhas_graves = 2;
+  VERIFICA(!maquina_rearmar_manual(&m) && m.falhas_graves == 0);
+}
+
 static void teste_iec_e_conversoes() {
   VERIFICA(perto(iec_duty_por_corrente(6.0f), 10.0f, 0.01f));
   VERIFICA(perto(iec_duty_por_corrente(51.0f), 85.0f, 0.01f));
@@ -218,6 +302,8 @@ static void teste_comandos() {
   VERIFICA(cmd("SET_I=").tipo == CMD_DESCONHECIDO && cmd("SET_I=1a").tipo == CMD_DESCONHECIDO);
   VERIFICA(cmd("SET_I=1000").tipo == CMD_DESCONHECIDO && cmd("STATUSX").tipo == CMD_DESCONHECIDO);
   VERIFICA(cmd("").tipo == CMD_NENHUM);
+  VERIFICA(cmd("REARMAR").tipo == CMD_REARMAR && cmd(" rearmar ").tipo == CMD_REARMAR);
+  VERIFICA(cmd("REARMARX").tipo == CMD_DESCONHECIDO);
 
   BufferLinha b; linha_iniciar(&b);
   const char *entrada = "SET_I=20\r\n";
@@ -237,6 +323,9 @@ int main() {
   teste_diodo();
   teste_medicao_invalida();
   teste_sobrecorrente();
+  teste_rearme_limitado();
+  teste_falhas_leves_nao_travam();
+  teste_desconexao_zera_contador();
   teste_iec_e_conversoes();
   teste_comandos();
   printf("%d verificacoes, %d falhas\n", verificacoes, falhas);

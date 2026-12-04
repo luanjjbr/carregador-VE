@@ -15,6 +15,8 @@ static const uint32_t DEBOUNCE_BOTAO_MS = 30;
 static bool botao_estavel = false;     // true = pressionado
 static bool botao_bruto = false;
 static uint32_t t_mudanca_botao = 0;
+static uint32_t t_pressionado = 0;     // início do toque estável
+static bool longo_relatado = false;
 
 void encoder_iniciar() {
   pinMode(PINO_ENC_CLK, INPUT);  // pull-up externo R44 10k
@@ -58,5 +60,16 @@ bool encoder_botao_pressionado(uint32_t agora_ms) {
   if ((uint32_t)(agora_ms - t_mudanca_botao) < DEBOUNCE_BOTAO_MS) return false;
   if (bruto == botao_estavel) return false;
   botao_estavel = bruto;
+  if (bruto) {
+    t_pressionado = agora_ms;
+    longo_relatado = false;
+  }
   return bruto;  // só a transição para "pressionado"
+}
+
+bool encoder_botao_segurado(uint32_t agora_ms, uint32_t tempo_ms) {
+  if (!botao_estavel || longo_relatado) return false;
+  if ((uint32_t)(agora_ms - t_pressionado) < tempo_ms) return false;
+  longo_relatado = true;
+  return true;
 }

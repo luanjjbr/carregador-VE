@@ -58,10 +58,16 @@ struct MaquinaEstados {
   uint32_t t_falha_ms;
   uint32_t t_sobrecorrente_ms;
   uint32_t t_reducao_ms;   // última redução da corrente informada
+  uint8_t falhas_graves;   // sobrecorrente/diodo desde a última desconexão
+  bool travada;            // falha grave acima do limite: só rearme manual
 };
 
 void maquina_iniciar(MaquinaEstados *m);
 void maquina_passo(MaquinaEstados *m, const EntradasMaquina *e);
 void maquina_forcar_falha(MaquinaEstados *m, MotivoFalha motivo, uint32_t agora_ms);
+
+// Rearme manual (botão 3 s ou REARMAR): sai da falha (travada ou não) para A
+// e zera o contador de falhas graves. Retorna false se não estava em falha.
+bool maquina_rearmar_manual(MaquinaEstados *m);
 
 #endif // MAQUINA_ESTADOS_H

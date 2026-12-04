@@ -29,6 +29,8 @@
 // PENDENTE: RELACAO_TC_IFASE / RELACAO_TC_IDIFF = 1000 — confirmar modelo e
 //           relação dos TCs; conferir se fase e neutro passam pelo TC2 (config.h).
 // DECIDIDO: MARGEM_SOBRECORRENTE 1,10 até calibrar o TC (config.h).
+// DECIDIDO: rearme limitado — sobrecorrente/diodo rearmam 3 vezes; na 4ª trava
+//           até REARMAR ou botão do encoder segurado 3 s (config.h).
 // PENDENTE: ENCODER_SENTIDO — confirmar o sentido de giro (config.h).
 // ---------------------------------------------------------------------------
 #include <Arduino_FreeRTOS.h>

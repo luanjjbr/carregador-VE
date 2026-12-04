@@ -67,6 +67,7 @@ static void tarefa_controle(void *parametro) {
   maquina_iniciar(&maquina);
   for (;;) {
     const uint32_t chegou = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(TIMEOUT_LEITURA_MS));
+    if (painel_consumir_pedido_rearme()) maquina_rearmar_manual(&maquina);
     if (chegou == 0u) {
       maquina_forcar_falha(&maquina, FALHA_LEITURA_PARADA, millis());
     } else {
@@ -78,6 +79,7 @@ static void tarefa_controle(void *parametro) {
     publicado.estado = maquina.estado;
     publicado.motivo = maquina.motivo;
     publicado.saida = maquina.saida;
+    publicado.travada = maquina.travada;
     painel_publicar_controle(&publicado);
   }
 }

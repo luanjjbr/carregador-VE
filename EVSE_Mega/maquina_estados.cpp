@@ -8,6 +8,9 @@
 //                   +14 V OK e PP válido. Sair de C/D abre o relé no mesmo passo.
 // E/F/inválido/diodo/sobrecorrente : FALHA -> relé aberto e CP em -12 V,
 //                   rearme em A após TEMPO_FALHA_MS.
+// Sobrecorrente/diodo: até LIMITE_REARMES_AUTOMATICOS rearmes; na seguinte a
+//                   falha trava até maquina_rearmar_manual(). Estado A
+//                   confirmado (veículo desconectado) zera o contador.
 // ============================================================================
 #include "maquina_estados.h"
 #include "config.h"
@@ -43,9 +46,23 @@ void maquina_iniciar(MaquinaEstados *m) {
   m->t_falha_ms = 0;
   m->t_sobrecorrente_ms = 0;
   m->t_reducao_ms = 0;
+  m->falhas_graves = 0;
+  m->travada = false;
+}
+
+static bool falha_grave(MotivoFalha motivo) {
+  return (motivo == FALHA_SOBRECORRENTE) || (motivo == FALHA_DIODO);
 }
 
 void maquina_forcar_falha(MaquinaEstados *m, MotivoFalha motivo, uint32_t agora_ms) {
+  if (m->travada) {  // já travada: mantém o motivo original e a saída segura
+    saida_segura(&m->saida, MODO_CP_MENOS_12V);
+    return;
+  }
+  if (falha_grave(motivo)) {
+    if (m->falhas_graves < 255u) m->falhas_graves++;
+    m->travada = m->falhas_graves > LIMITE_REARMES_AUTOMATICOS;
+  }
   m->estado = EVSE_FALHA;
   m->motivo = motivo;
   m->t_falha_ms = agora_ms;
@@ -56,11 +73,24 @@ void maquina_forcar_falha(MaquinaEstados *m, MotivoFalha motivo, uint32_t agora_
 }
 
 static void tratar_falha(MaquinaEstados *m, uint32_t agora_ms) {
-  if ((uint32_t)(agora_ms - m->t_falha_ms) < TEMPO_FALHA_MS) {
+  if (m->travada || (uint32_t)(agora_ms - m->t_falha_ms) < TEMPO_FALHA_MS) {
     saida_segura(&m->saida, MODO_CP_MENOS_12V);
     return;
   }
-  maquina_iniciar(m);  // rearme: volta a A com CP em +12 V
+  // Rearme automático: volta a A com CP em +12 V, mas guarda o contador.
+  const uint8_t graves = m->falhas_graves;
+  maquina_iniciar(m);
+  m->falhas_graves = graves;
+}
+
+bool maquina_rearmar_manual(MaquinaEstados *m) {
+  const bool estava_em_falha = (m->estado == EVSE_FALHA);
+  if (estava_em_falha) {
+    maquina_iniciar(m);
+  } else {
+    m->falhas_graves = 0;
+  }
+  return estava_em_falha;
 }
 
 static void atualizar_contagem(MaquinaEstados *m, EstadoCP cp) {
@@ -142,6 +172,7 @@ void maquina_passo(MaquinaEstados *m, const EntradasMaquina *e) {
   if (!e->cp_valido || e->modo_na_medicao == MODO_CP_MENOS_12V) return;
 
   atualizar_contagem(m, e->cp);
+  if (e->cp == CP_A && m->repeticoes >= CONFIRMACOES_CP) m->falhas_graves = 0;
   const MotivoFalha falha = falha_por_cp(m, e);
   if (falha != FALHA_NENHUMA) {
     maquina_forcar_falha(m, falha, e->agora_ms);

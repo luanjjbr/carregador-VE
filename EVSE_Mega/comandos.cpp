@@ -58,7 +58,8 @@ static const __FlashStringHelper *ok_ou_falha(bool ok) {
 // --- STATUS -----------------------------------------------------------------
 static void imprimir_cp_e_saidas(Print &p, const Medicoes *m, const EstadoControle *c) {
   p.print(F("Estado: ")); p.print(nome_estado(c->estado));
-  p.print(F(" | Falha: ")); p.println(nome_falha(c->motivo));
+  p.print(F(" | Falha: ")); p.print(nome_falha(c->motivo));
+  p.println(c->travada ? F(" [TRAVADA: REARMAR ou botao 3 s]") : F(""));
   p.print(F("CP: ")); p.print(m->cp_v_max, 1);
   p.print(F(" V (")); p.print(iec_letra_cp(m->cp));
   p.print(F(") min ")); p.print(m->cp_v_min, 1);
@@ -124,6 +125,10 @@ static void executar(Print &p, const BufferLinha *b) {
     case CMD_NENHUM: return;
     case CMD_STATUS: imprimir_status(p); return;
     case CMD_SET_I:  definir_corrente(p, cmd.valor); return;
+    case CMD_REARMAR:
+      painel_pedir_rearme();
+      p.println(F("OK: rearme solicitado"));
+      return;
     case CMD_SET_I_FORA_FAIXA:
       p.println(F("ERRO: SET_I aceita 6 a 63 A"));
       return;
@@ -146,6 +151,7 @@ static void atender(Stream &porta, BufferLinha *b) {
 void comandos_anunciar(Print &saida) {
   saida.println(F("  SET_I=XX  -> Configura a corrente nominal da estacao, 6-63 A (Ex: SET_I=16)"));
   saida.println(F("  STATUS    -> Exibe medicoes, estado e folga das stacks"));
+  saida.println(F("  REARMAR   -> Libera falha travada (ou segure o botao do encoder 3 s)"));
 }
 
 void comandos_iniciar() {
@@ -177,6 +183,10 @@ void comandos_atender_encoder(uint32_t agora_ms) {
     const uint8_t atual = (uint8_t)(painel_i_evse() + 0.5f);
     definir_corrente(Serial, atual);
   }
+  if (encoder_botao_segurado(agora_ms, TEMPO_BOTAO_REARME_MS)) {
+    painel_pedir_rearme();
+    Serial.println(F("[ENC] Botao segurado 3 s: rearme solicitado"));
+  }
 }
 
 void comandos_relatar_eventos() {
@@ -184,6 +194,7 @@ void comandos_relatar_eventos() {
   painel_ler_controle(&atual);
   const bool mudou = !relatou_algum || atual.estado != ultimo_relatado.estado ||
                      atual.motivo != ultimo_relatado.motivo ||
+                     atual.travada != ultimo_relatado.travada ||
                      atual.saida.rele != ultimo_relatado.saida.rele;
   if (!mudou) return;
   ultimo_relatado = atual;
@@ -198,6 +209,7 @@ void comandos_relatar_eventos() {
     p.print(F("[EVSE] Estado ")); p.print(nome_estado(atual.estado));
     p.print(F(" | CP ")); imprimir_modo_cp(p, &atual.saida);
     p.print(F(" | Rele ")); p.print(atual.saida.rele ? F("FECHADO") : F("ABERTO"));
-    p.print(F(" | Falha: ")); p.println(nome_falha(atual.motivo));
+    p.print(F(" | Falha: ")); p.print(nome_falha(atual.motivo));
+    p.println(atual.travada ? F(" [TRAVADA: REARMAR ou botao 3 s]") : F(""));
   }
 }

@@ -91,6 +91,13 @@ const float MARGEM_SOBRECORRENTE     = 1.10f; // DECIDIDO (usuário, 2026-12-03)
 const uint32_t TEMPO_SOBRECORRENTE_MS = 2500; // < 3 s, contando a latência da leitura
 const uint32_t TEMPO_ADAPTACAO_VE_MS = 5000;  // IEC 61851-1: o VE tem 5 s para seguir um duty menor
 const uint32_t TEMPO_FALHA_MS        = 5000;  // CP em -12 V antes de rearmar em A
+// Rearme limitado (decisão do usuário, 2026-12-03): sobrecorrente e diodo ausente
+// rearmam sozinhos até 3 vezes; na 4ª a falha TRAVA (CP -12 V, relé aberto) até
+// rearme manual: botão do encoder segurado 3 s, comando REARMAR ou reinício.
+// Falhas de leitura do CP (E, F, inválido, leitura parada) rearmam sem limite.
+// O contador zera quando o veículo é desconectado (estado A confirmado).
+const uint8_t LIMITE_REARMES_AUTOMATICOS = 3;
+const uint32_t TEMPO_BOTAO_REARME_MS = 3000;  // botão do encoder segurado
 const uint32_t TIMEOUT_LEITURA_MS    = 300;   // sem medição nova: falha e relé aberto
 
 // --- Encoder -------------------------------------------------------------------

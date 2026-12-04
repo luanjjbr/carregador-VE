@@ -75,6 +75,11 @@ Comando comando_interpretar(const char *linha) {
     cmd.tipo = CMD_STATUS;
     return cmd;
   }
+  resto = casar_prefixo(p, "REARMAR");
+  if (resto != 0 && *pular_espacos(resto) == '\0') {
+    cmd.tipo = CMD_REARMAR;
+    return cmd;
+  }
   resto = casar_prefixo(p, "SET_I");
   if (resto == 0) return cmd;
   resto = pular_espacos(resto);

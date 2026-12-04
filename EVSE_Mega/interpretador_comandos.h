@@ -1,6 +1,6 @@
 // ============================================================================
 // interpretador_comandos.h — Montagem de linhas e interpretação dos comandos
-// "SET_I=xx" e "STATUS" (lógica pura, testável no PC).
+// "SET_I=xx", "STATUS" e "REARMAR" (lógica pura, testável no PC).
 // ============================================================================
 #ifndef INTERPRETADOR_COMANDOS_H
 #define INTERPRETADOR_COMANDOS_H
@@ -12,6 +12,7 @@ enum TipoComando : uint8_t {
   CMD_STATUS,
   CMD_SET_I,              // valor em Comando::valor (6-63 A)
   CMD_SET_I_FORA_FAIXA,
+  CMD_REARMAR,            // rearme manual de falha travada
   CMD_DESCONHECIDO
 };
 

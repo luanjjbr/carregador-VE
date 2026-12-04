@@ -10,6 +10,7 @@ static SemaphoreHandle_t mutex_painel = NULL;
 static Medicoes medicoes;
 static EstadoControle controle;
 static float i_evse = 0.0f;
+static bool pedido_rearme = false;
 
 bool painel_iniciar(float i_evse_inicial) {
   memset(&medicoes, 0, sizeof(medicoes));
@@ -58,4 +59,18 @@ float painel_i_evse() {
   const float valor = i_evse;
   liberar();
   return valor;
+}
+
+void painel_pedir_rearme() {
+  travar();
+  pedido_rearme = true;
+  liberar();
+}
+
+bool painel_consumir_pedido_rearme() {
+  travar();
+  const bool havia = pedido_rearme;
+  pedido_rearme = false;
+  liberar();
+  return havia;
 }
