@@ -34,6 +34,11 @@
 
 const uint32_t BAUD_BLUETOOTH = 9600;  // escolha do usuário (padrão do módulo HC)
 
+// --- Serial USB ----------------------------------------------------------------
+// 9600 bps por escolha do usuário (padrão mais usado). Abra o Monitor Serial
+// em 9600. O STATUS (~600 caracteres) leva ~0,6 s para sair nessa velocidade.
+const uint32_t BAUD_USB = 9600;
+
 // --- Geração do CP -----------------------------------------------------------
 // PENDENTE: polaridade nunca medida — medir com osciloscópio se D11 alto dá +12 V ou −12 V
 // 0 = D11 alto -> CP +12 V | 1 = D11 alto -> CP -12 V (comparador U11.1 inversor)

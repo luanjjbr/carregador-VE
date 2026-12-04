@@ -63,7 +63,7 @@ static void calibrar_vref_com_bt_desligado(Medicoes *m) {
 void setup() {
   rele_iniciar();      // relé aberto antes de tudo
   cp_pwm_iniciar();    // CP em +12 V (estado A)
-  Serial.begin(115200);
+  Serial.begin(BAUD_USB);
 
   static Medicoes calibracao;
   calibracao.cp = CP_INVALIDO;
