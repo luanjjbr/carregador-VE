@@ -29,11 +29,11 @@ $cli = "C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino
   --build-property "compiler.cpp.extra_flags=-DRELACAO_TC_IFASE=4000.0f" `
   --output-dir firmware\EVSE_Mega\build\simulacao firmware\EVSE_Mega
 # Bancada (veículo)
-C:\Users\italo\.platformio\penv\Scripts\pio.exe run -d firmware\Bancada -e megaatmega2560
+"C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn arduino:avr:mega --output-dir firmware\Bancada\build firmware\Bancada   (ou Arduino IDE: abrir firmware\Bancada\Bancada.ino, placa Mega 2560, Sketch > Exportar binário compilado)
 ```
 
 Os circuitos carregam `../../firmware/EVSE_Mega/build/simulacao/EVSE_Mega.ino.hex` e
-`../../firmware/Bancada/.pio/build/megaatmega2560/firmware.hex` (caminhos relativos).
+`../../firmware/Bancada/build/Bancada.ino.hex` (caminhos relativos).
 
 ### Achado: TC de fase 1000:1 com burden 448,9 Ω
 

@@ -17,30 +17,22 @@ Projeto de bancada baseado em **PlatformIO** com sistema operacional de tempo re
 
 ## 📂 Estrutura de Pastas
 
-A estrutura segue rigorosamente o padrão do projeto `bancada_de_teste`:
+Nesta cópia (repositório `carregador-VE`) o projeto está no formato **Arduino IDE** (convertido do PlatformIO em 2026-12-03; no `dev-sandbox` continua PlatformIO):
 
 ```text
 Bancada/
-├── .gitignore             # Regras de exclusão do Git
-├── platformio.ini         # Configuração dos ambientes de compilação (Nano e Mega)
-├── README.md              # Documentação principal do projeto
+├── Bancada.ino            # CLI serial com FreeRTOS (antes src/main.cpp)
+├── ConfigHardware.h       # Definições de hardware e pinos (Mega/Nano detectados pelo compilador)
+├── EmuladorCabo.cpp/.h    # Pino PP: chaves S1..S6
+├── EmuladorVeiculoCP.cpp/.h, TabelaEstadosCP.cpp/.h  # Pino CP: 10 relés D22..D31 (Mega), tabela e parser
+├── SaidaSerial.cpp/.h     # Saída da UART0 por polling (respostas longas no FreeRTOS/SimulIDE)
+├── build/                 # .hex gerado (fora do Git) — usado pelos circuitos do SimulIDE
 ├── docs/                  # Documentações técnicas e especificações
-│   └── README.md
-├── include/               # Arquivos de cabeçalho (.h)
-│   └── ConfigHardware.h  # Definições de hardware e pinos
-├── lib/                   # Bibliotecas e módulos reutilizáveis (POO)
-│   ├── EmuladorCabo/      # Pino PP: chaves S1..S6
-│   ├── EmuladorVeiculoCP/ # Pino CP: 10 relés D22..D31 (Mega), tabela e parser
-│   └── SaidaSerial/       # Saída da UART0 por polling (respostas longas no FreeRTOS/SimulIDE)
-├── src/                   # Código-fonte principal
-│   └── main.cpp           # CLI serial com FreeRTOS (Blink + SerialCLI)
-├── tests/                 # Testes automatizados
-│   ├── python/            # Scripts de automação em Python
-│   ├── relatorios/        # Relatórios de testes gerados
-│   └── robot/             # Cenários de teste do Robot Framework
-└── .vscode/               # Configurações do VS Code
-    └── settings.json
+└── tests/                 # Testes automatizados (Python e Robot Framework)
 ```
+
+**Compilar:** abrir `Bancada.ino` na Arduino IDE, placa *Arduino Mega 2560* (ou Nano), biblioteca *FreeRTOS* (Richard Barry, 11.1.0-3). Para o SimulIDE: *Sketch > Exportar binário compilado* ou
+`arduino-cli compile --fqbn arduino:avr:mega --output-dir build .`
 
 ---
 
@@ -97,26 +89,15 @@ Sem `pyserial`, o `test_cp.py` sai com código 2 (não roda, então não conta c
 
 ---
 
-## 🚀 Como Compilar e Enviar
+## 🚀 Como Compilar e Enviar (Arduino IDE)
 
-### 1. Arduino Nano (Bootloader Antigo - Clones CH340)
-```bash
-pio run -e nanoatmega328 --target upload
-```
+1. Abra `Bancada.ino` na Arduino IDE (a pasta precisa se chamar `Bancada`).
+2. Instale a biblioteca **FreeRTOS** (Richard Barry) pelo gerenciador de bibliotecas.
+3. Placa: **Arduino Mega 2560** (CP + PP) ou **Arduino Nano** (só PP; clones CH340 usam *ATmega328P (Old Bootloader)*).
+4. Carregar (Ctrl+U). Monitor Serial a **9600** baud, fim de linha *Nova linha*.
 
-### 2. Arduino Nano (Bootloader Novo)
+Pela linha de comando:
 ```bash
-pio run -e nanoatmega328new --target upload
-```
-
-### 3. Arduino Mega 2560
-```bash
-pio run -e megaatmega2560 --target upload
-```
-
-### 4. Monitor Serial
-Para abrir o monitor serial a 9600 baud:
-```bash
-pio device monitor -b 9600
+arduino-cli compile --fqbn arduino:avr:mega --upload -p COM3 .
 ```
 

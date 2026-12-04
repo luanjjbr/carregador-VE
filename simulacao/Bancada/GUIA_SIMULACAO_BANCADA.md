@@ -18,7 +18,7 @@ Este guia mostra como simular a **Bancada de Testes de Veículo Elétrico** (Ard
 | `circuito_bancada_teste.sim1` | Legado (Arduino Uno, só PP). |
 | `capturas/` | Provas: recortes do esquemático (`esquematico_*.png`), circuito aberto/ligado, tensões medidas. |
 
-O `.hex` é carregado por caminho relativo: `../../firmware/Bancada/.pio/build/megaatmega2560/firmware.hex`.
+O `.hex` é carregado por caminho relativo: `../../firmware/Bancada/build/Bancada.ino.hex`.
 
 ---
 
@@ -65,7 +65,7 @@ Cada ramo é uma árvore **habilita (EN) + seletor (SEL)**: o EN (C-NO) leva o n
 
 1. **Compilar o firmware** (na raiz do repositório):
    ```powershell
-   C:\Users\italo\.platformio\penv\Scripts\pio.exe run -d firmware\Bancada -e megaatmega2560
+   "C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe" compile --fqbn arduino:avr:mega --output-dir firmware\Bancada\build firmware\Bancada   (ou Arduino IDE: abrir firmware\Bancada\Bancada.ino, placa Mega 2560, Sketch > Exportar binário compilado)
    ```
 2. **Par serial virtual:** no *Virtual Serial Port Tools* (HHD), o par `COM1 ↔ COM2` deve estar ativo.
 3. **Abrir** o `simulide.exe` do **1.1.0-SR2** → `Ctrl+O` → `simulacao/Bancada/circuito_bancada_mega_placa.sim1` → botão **Power Circuit**. O console mostra `Firmware successfully loaded` e `Connected to COM1`; `V_PP` = **3,300 V** e `V_CP` = **12,00 V** (AX).

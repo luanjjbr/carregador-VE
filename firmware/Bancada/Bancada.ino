@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * Projeto: Bancada
- * Arquivo: main.cpp
+ * Arquivo: Bancada.ino (Arduino IDE; antes src/main.cpp no PlatformIO)
  * Finalidade: Interface Serial por Comandos (CLI) com FreeRTOS, EmuladorCabo
  *             (PP), EmuladorVeiculoCP (CP, só no Mega), Buffer Estático em C e
  *             Proteção Concorrente de UART via Mutex
@@ -16,7 +16,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "ConfigHardware.h"
-#include "SaidaSerial.h"   // TX por polling (ver lib/SaidaSerial/SaidaSerial.h)
+#include "SaidaSerial.h"   // TX por polling (ver SaidaSerial.h)
 #include "EmuladorCabo.h"
 
 #if defined(PLACA_MEGA) || defined(__AVR_ATmega2560__)
