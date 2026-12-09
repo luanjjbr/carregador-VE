@@ -2,7 +2,7 @@
 // EVSE Modo 3 - Arduino Mega 2560 + FreeRTOS
 // =============================================================================
 // TASKS
-//   TaskCP       (prio 3)  burst do CP (A5) + estado A..F, a cada 50 ms (seguranca)
+//   TaskCP       (prio 3)  burst do CP (A5) + estado A..F + PWM do CP (D11), a cada 50 ms (seguranca)
 //   TaskBlink    (prio 2)  LED da placa (pino 13) a cada 500 ms
 //   TaskRefs     (prio 2)  TL431 (A9), +2V5BUFF (A7/A8), PP (A6), +14V (A3), 250 ms
 //   TaskDisplay  (prio 1)  LCD 16x2 + botoes KEY1..KEY3, 10x/s
@@ -36,9 +36,16 @@
 //   1 Principal: "B Conect 13A ALT" / "---V  1A OFF BLQ"   KEY3 = LIB/BLQ
 //   2 Medicoes:  "CP   +9V  PP 13A" / "Fuga   0mA  14V"
 //   3 Ajuste:    "Modo: ALT   [K2]" / "Limite:  7A [K3]"  KEY2 = ALT/FIX, KEY3 = +1 A
-//   Falha (estado E/F) aparece por cima de qualquer tela
+//   Em E/F a tela 1 so mostra "E ERRO"/"F FALHA" no lugar do estado (igual a C/D)
 //
-// AINDA NAO FAZ: nada da rede -> tensao (A0) e correntes RMS dos TCs (A1/A2); gerar o PWM do CP (D11) e ligar o rele (D2).
+// PWM DO CP (IEC 61851-1, Anexo A, Tabelas A.4/A.5)
+//   A, sem cabo (0 A), E, F -> +12 V continuo (D11 100%)
+//   B, C, D com cabo        -> PWM 1 kHz, duty = corrente anunciada (I/0,6 ou I/2,5+64)
+//   LIB/BLQ so controla o rele (D2, ainda nao implementado): BLQ = rele OFF
+//   Volta sozinho para BLQ em A, E, F ou sem cabo; KEY3/lib so liberam com cabo e CP em B/C/D
+//
+// RELE (D2): fecha so em C + LIB + cabo >= 6 A (D nao fecha: sem ventilacao); abre em <= 50 ms
+// AINDA NAO FAZ: nada da rede -> tensao (A0) e correntes RMS dos TCs (A1/A2).
 // =============================================================================
 
 #include <Arduino_FreeRTOS.h>
@@ -58,6 +65,18 @@ const int ipinVDD = 47, ipinVSS = 49, ipin15  = 51, ipin16  = 53;
 // Botoes KEY1..KEY3 (PCB: pull-up 10k + 100 nF): solto = HIGH, apertado = LOW
 // CONFIRMAR: pinos herdados do encoder do esquematico (CLK=D10, DT=D9, SW=D8)
 const int ipinKEY1 = 10, ipinKEY2 = 9, ipinKEY3 = 8;
+
+// PWM do CP: D11 = OC1A (Timer1)
+const int  ipinPWM_CP         = 11;
+const bool B_D11_ALTO_MAIS12V = true;    // D11 HIGH = +12 V no CP (CONFIRMAR comparador U11.1)
+const bool B_PWM_TAMBEM_EM_A  = false;   // true = teste rapido: PWM ja no estado A (fora da norma)
+const uint16_t DUTY_CONTINUO_MAIS12 = 1000;  // decimos de %: 100% = +12 V sem PWM
+const uint16_t DUTY_CONTINUO_MENOS12 = 0;    // 0% = -12 V (estado F gerado pelo EVSE)
+
+// Rele de fase + neutro
+const int  ipinRELE          = 2;
+const bool B_RELE_ATIVO_ALTO = true;    // D2 HIGH = bobina ligada (se for invertido, mude so aqui)
+const bool B_D_VENTILACAO_OK = false;   // estado D: so fecha com ventilacao (nao temos)
 
 // Analogicos (Sheet_PCBCharger REV 1.0). A0, A1 e A2 (rede) ficam de fora por enquanto.
 // A1 (TC1 IFASE) e A2 (TC2 IDIFF) ficam de fora por enquanto (RMS = rede)
@@ -165,6 +184,8 @@ typedef struct {
   float    f_fonte14V;      // V
   char     c_estadoCP;
   bool     b_refOk;         // TL431 dentro da faixa
+  uint16_t ui16_dutyX10;   // PWM gerado no D11, em decimos de % (1000 = +12 V continuo)
+  bool     b_rele;          // D2 ligado
 } st_leituras_t;
 
 // ============================== GLOBAIS ======================================
@@ -327,7 +348,7 @@ st_med_t lerMed() {
   st_m.i_tensaoCP       = (int) round(st_l.f_cpAlto);
   st_m.i_fugaMa         = (int) round(st_l.f_iFugaMa);
   st_m.i_fonte14V       = (int) round(st_l.f_fonte14V);
-  st_m.b_releLigado     = false;                    // rele ainda nao comandado
+  st_m.b_releLigado     = st_l.b_rele;
   return st_m;
 }
 
@@ -442,6 +463,61 @@ char decidirEstado(float f_alto, float f_baixo) {
   return c_estado;
 }
 
+// ============================== PWM DO CP (Timer1 / OC1A = D11) ===============
+// Fast PWM modo 14 (WGM13..10 = 1110), TOP = ICR1 = 15999, prescaler 1 -> 16 MHz / 16000 = 1 kHz
+void configurarPwmCP() {
+  pinMode(ipinPWM_CP, OUTPUT);
+  digitalWrite(ipinPWM_CP, B_D11_ALTO_MAIS12V ? HIGH : LOW);   // comeca em +12 V continuo
+  TCCR1A = _BV(WGM11);                       // COM1A desligado: o pino fica com o digitalWrite
+  TCCR1B = _BV(WGM13) | _BV(WGM12) | _BV(CS10);
+  ICR1   = 15999;
+  OCR1A  = 0;
+}
+
+// duty em decimos de %: 1000 = +12 V continuo, 0 = -12 V continuo, resto = PWM
+void aplicarCP(uint16_t ui16_dutyX10) {
+  if (ui16_dutyX10 >= 1000 || ui16_dutyX10 == 0) {
+    TCCR1A &= ~(_BV(COM1A1) | _BV(COM1A0));  // solta o pino do timer
+    bool b_mais12 = (ui16_dutyX10 >= 1000);
+    digitalWrite(ipinPWM_CP, (b_mais12 == B_D11_ALTO_MAIS12V) ? HIGH : LOW);
+    return;
+  }
+  OCR1A = (uint16_t) ui16_dutyX10 * 16 - 1;  // duty x 16000 / 1000 - 1
+  if (B_D11_ALTO_MAIS12V) TCCR1A = (TCCR1A & ~_BV(COM1A0)) | _BV(COM1A1);   // nao invertido
+  else                    TCCR1A |= _BV(COM1A1) | _BV(COM1A0);              // invertido
+}
+
+// Tabela A.5: 6..51 A -> I / 0,6 | 51..80 A -> I / 2,5 + 64 (em decimos de %, arredondado)
+uint16_t dutyPorCorrente(uint8_t ui8_a) {
+  if (ui8_a <= 51) return ((uint16_t) ui8_a * 200 + 6) / 12;
+  return (uint16_t) ui8_a * 4 + 640;
+}
+
+// ALT: corrente do cabo | FIX: menor entre o limite e o cabo
+uint8_t correnteDe(const st_cfg_t &st_c, uint8_t ui8_cabo) {
+  if (!st_c.b_modoFixo) return ui8_cabo;
+  return min(st_c.ui8_limiteFixo, ui8_cabo);
+}
+
+// Tabela A.4: em A fica em +12 V continuo; ao entrar em B (com cabo) ja gera o PWM
+uint16_t decidirDuty(char c_est, uint8_t ui8_corrente) {
+  bool b_estadoPwm = (c_est == 'B' || c_est == 'C' || c_est == 'D') ||
+                     (B_PWM_TAMBEM_EM_A && c_est == 'A');
+  if (!b_estadoPwm || ui8_corrente < LIMITE_MIN) return DUTY_CONTINUO_MAIS12;   // A, E, F ou sem cabo
+  return dutyPorCorrente(ui8_corrente);
+}
+
+// ============================== RELE (D2) ====================================
+void aplicarRele(bool b_ligar) {
+  digitalWrite(ipinRELE, (b_ligar == B_RELE_ATIVO_ALTO) ? HIGH : LOW);
+}
+
+// Tabela A.4 passo 5: fecha em C (ou D com ventilacao) so com LIB e cabo valido
+bool decidirRele(char c_est, const st_cfg_t &st_c, uint8_t ui8_corrente) {
+  return st_c.b_liberado && ui8_corrente >= LIMITE_MIN &&
+         (c_est == 'C' || (c_est == 'D' && B_D_VENTILACAO_OK));
+}
+
 // Aula 9: burst sem preempcao (vTaskSuspendAll) -> 64 amostras seguidas (~2 ms = 2 periodos)
 void medirCP() {
   st_leituras_t st_r = lerLeituras();                // escala e zero vindos da TaskRefs
@@ -467,17 +543,27 @@ void medirCP() {
   float f_baixo = (paraVolts(ui16_min, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
   char  c_est   = decidirEstado(f_alto, f_baixo);
 
+  st_cfg_t st_c      = lerCfg();
+  uint8_t  ui8_i     = correnteDe(st_c, st_r.ui8_cabo);
+  uint16_t ui16_duty = decidirDuty(c_est, ui8_i);
+  bool     b_rele    = decidirRele(c_est, st_c, ui8_i);
+  aplicarRele(b_rele);                               // abre ja (<= 50 ms, norma: 100 ms)
+  aplicarCP(ui16_duty);
+
   if (!pegar(xMutexLeit)) return;
-  st_leit.f_cpAlto   = f_alto;
-  st_leit.f_cpBaixo  = f_baixo;
-  st_leit.c_estadoCP = c_est;
+  st_leit.f_cpAlto      = f_alto;
+  st_leit.f_cpBaixo     = f_baixo;
+  st_leit.c_estadoCP    = c_est;
+  st_leit.ui16_dutyX10  = ui16_duty;
+  st_leit.b_rele        = b_rele;
   soltar(xMutexLeit);
 }
 
 // so chamar com o xMutexSerial pego
 // tudo numa linha, uma entrada ao lado da outra (A0, A1 e A2 = rede, ainda nao medidos):
-// A3 13.94 V | A5 9.00/-12.02 V B | A6 1492 Ohm 13 A | A7 2.500 V | A8 2.500 V | A9 4.892 mV/passo
+// A3 13.94 V | A5 9.00/-12.02 V B | A6 1492 Ohm 13 A | A7 2.500 V | A8 2.500 V | A9 4.892 mV/passo | D11 21.7% | D2 OFF
 //   A3 = +14V | A5 = CP alto/baixo + estado | A6 = Rc do cabo + corrente | A7/A8 = zeros | A9 = TL431
+//   D11 = PWM gerado no CP (100% (+12V) = continuo, sem PWM)
 void imprimirLeituras() {
   st_leituras_t st_l = lerLeituras();                // copia: nao segura o mutex imprimindo
   esperarTx(); Serial.print(F("A3 ")); Serial.print(st_l.f_fonte14V, 2); Serial.print(F(" V"));
@@ -490,13 +576,26 @@ void imprimirLeituras() {
   esperarTx(); Serial.print(F(" | A7 ")); Serial.print(st_l.f_2v5buff, 3);  Serial.print(F(" V"));
   esperarTx(); Serial.print(F(" | A8 ")); Serial.print(st_l.f_2v5buff2, 3); Serial.print(F(" V"));
   esperarTx(); Serial.print(F(" | A9 ")); Serial.print(st_l.f_voltsPorPasso * 1000.0, 3);
-               Serial.println(st_l.b_refOk ? F(" mV/passo") : F(" mV/passo (nominal)"));
+               Serial.print(st_l.b_refOk ? F(" mV/passo") : F(" mV/passo (nominal)"));
+  esperarTx(); Serial.print(F(" | D11 "));
+  if (st_l.ui16_dutyX10 >= 1000)  Serial.print(F("100% (+12V)"));
+  else if (st_l.ui16_dutyX10 == 0) Serial.print(F("0% (-12V)"));
+  else {
+    Serial.print(st_l.ui16_dutyX10 / 10); Serial.print('.');
+    Serial.print(st_l.ui16_dutyX10 % 10); Serial.print('%');
+  }
+  esperarTx(); Serial.println(st_l.b_rele ? F(" | D2 ON") : F(" | D2 OFF"));
 }
 
 // ============================== LOGICA =======================================
 uint8_t correnteAnunciada(const st_cfg_t &st_c, const st_med_t &st_m) {
-  if (!st_c.b_modoFixo) return st_m.ui8_correnteCabo;          // ALT: usa o cabo
-  return min(st_c.ui8_limiteFixo, st_m.ui8_correnteCabo);      // FIX: nunca acima do cabo
+  return correnteDe(st_c, st_m.ui8_correnteCabo);             // ALT: cabo | FIX: nunca acima do cabo
+}
+
+// so libera com cabo valido e carro conectado (B, C ou D)
+bool podeLiberar(const st_med_t &st_m) {
+  return st_m.ui8_correnteCabo >= LIMITE_MIN &&
+         (st_m.c_estadoCP == 'B' || st_m.c_estadoCP == 'C' || st_m.c_estadoCP == 'D');
 }
 
 const char *nomeEstado(char c_estado) {
@@ -550,10 +649,6 @@ void telaAjuste(const st_cfg_t &st_c) {
   escreverLinhas(sz_l1, sz_l2);
 }
 
-// Falha: por cima de qualquer tela
-void telaFalha(const st_med_t &st_m) {
-  escreverLinhas(nomeEstado(st_m.c_estadoCP), "Remova o cabo");
-}
 
 // ============================== BOTOES =======================================
 void iniciarBotoes() {
@@ -588,7 +683,9 @@ void lerBotoes() {
 
   st_cfg_t st_c = lerCfg();
   if (ui8_telaAtual == 1 && b_c3) {            // Tela 1: KEY3 = LIB <-> BLQ (nao salva)
-    st_c.b_liberado = !st_c.b_liberado;
+    if (st_c.b_liberado)              st_c.b_liberado = false;
+    else if (podeLiberar(lerMed()))   st_c.b_liberado = true;   // sem cabo ou fora de B/C/D: fica BLQ
+    else return;
   } else if (ui8_telaAtual == 3) {             // Tela 3: ajuste (salva na EEPROM)
     if (b_c2) st_c.b_modoFixo = !st_c.b_modoFixo;           // KEY2 = ALT <-> FIX
     if (b_c3) {                                              // KEY3 = +1 A (63 -> 6)
@@ -626,14 +723,19 @@ void imprimirStack() {
 // executa uma linha ja em minusculas; responde com o mutex da Serial pego
 void executarComando(char *sz_cmd) {
   st_cfg_t st_c = lerCfg();
+  st_med_t st_m = lerMed();
   bool b_mudou = true;
   bool b_ok = true;
+  bool b_libNegado = false;
 
   if (!strcmp(sz_cmd, "help") || !strcmp(sz_cmd, "?")) { b_mudou = false; }
   else if (!strcmp(sz_cmd, "status")) { b_mudou = false; }
   else if (!strcmp(sz_cmd, "stack"))  { b_mudou = false; }
   else if (!strcmp(sz_cmd, "med"))    { b_mudou = false; b_relatorioLigado = !b_relatorioLigado; }
-  else if (!strcmp(sz_cmd, "lib"))    st_c.b_liberado = true;
+  else if (!strcmp(sz_cmd, "lib")) {
+    if (podeLiberar(st_m)) st_c.b_liberado = true;
+    else { b_libNegado = true; b_mudou = false; }
+  }
   else if (!strcmp(sz_cmd, "blq"))    st_c.b_liberado = false;
   else if (!strcmp(sz_cmd, "alt"))    st_c.b_modoFixo = false;
   else if (!strcmp(sz_cmd, "fix"))    st_c.b_modoFixo = true;
@@ -650,6 +752,10 @@ void executarComando(char *sz_cmd) {
   if (!b_ok) {
     esperarTx();
     Serial.println(F("ERRO (digite help)"));
+  } else if (b_libNegado) {
+    esperarTx();
+    if (st_m.ui8_correnteCabo < LIMITE_MIN) Serial.println(F("ERRO | sem cabo (0 A): continua BLQ"));
+    else { Serial.print(F("ERRO | estado ")); Serial.print(st_m.c_estadoCP); Serial.println(F(": continua BLQ")); }
   } else if (!strcmp(sz_cmd, "help") || !strcmp(sz_cmd, "?")) {
     imprimirAjuda();
   } else if (!strcmp(sz_cmd, "status")) {
@@ -689,10 +795,13 @@ void setup() {
   }
 
   configurarADC();
+  configurarPwmCP();                                 // D11 comeca em +12 V continuo
+  pinMode(ipinRELE, OUTPUT); aplicarRele(false);     // rele aberto no boot
   Serial.println(carregarCfgEeprom());               // antes das tasks (ja forca BLQ)
 
   memset(&st_leit, 0, sizeof(st_leit));
   st_leit.c_estadoCP = 'F';                          // ate o 1o burst do CP: falha
+  st_leit.ui16_dutyX10 = DUTY_CONTINUO_MAIS12;
   medirRefs();                                       // escala do ADC antes das tasks
 
   BaseType_t x_ok = pdPASS;
@@ -734,19 +843,16 @@ void TaskDisplay(void *pvParameters) {
     st_med_t st_m = lerMed();
     st_cfg_t st_c = lerCfg();
 
-    if (st_m.c_estadoCP == 'A' && st_c.b_liberado) {   // carro saiu -> BLQ (CONFIRMAR regra)
+    // BLQ automatico: carro saiu (A), erro/falha (E/F) ou sem cabo (0 A)
+    if (st_c.b_liberado && !podeLiberar(st_m)) {
       st_c.b_liberado = false;
       mudarCfg(st_c);
     }
 
-    if (st_m.c_estadoCP == 'E' || st_m.c_estadoCP == 'F') {
-      telaFalha(st_m);                                  // falha tem prioridade
-    } else {
-      switch (ui8_telaAtual) {
-        case 1: telaPrincipal(st_c, st_m); break;
-        case 2: telaMedicoes(st_m);        break;
-        case 3: telaAjuste(st_c);          break;
-      }
+    switch (ui8_telaAtual) {                            // E/F: mesma tela, so muda o estado
+      case 1: telaPrincipal(st_c, st_m); break;
+      case 2: telaMedicoes(st_m);        break;
+      case 3: telaAjuste(st_c);          break;
     }
     vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(100));    // 10x por segundo
   }
