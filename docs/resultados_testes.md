@@ -103,3 +103,21 @@
    Comandos sem gravação (`lib`/`blq` 8×) funcionam sempre. **Conferir na placa real**; se acontecer lá, é bug do firmware na recepção (investigar). Por isso T5.3–T5.9 ficaram sem resultado.
 2. **Dois cabos ao mesmo tempo** (só na simulação; fisicamente impossível): Rc em paralelo (191 Ω) é lido como 32 A. Sem ação necessária.
 3. Em B, o relatório não mostra LIB/BLQ; para testes, seria útil acrescentar `LIB/BLQ` na linha do relatório (sugestão).
+
+## Atualização — T10: FIX 7/9/13/20/32/63 e relé OFF → BLQ (SimulIDE)
+| # | Obtido | Resultado |
+|---|---|---|
+| T10.1 | `13 A` no cabo, `D11 53.3%`, LCD `B Conect 32A FIX` | ✅ |
+| T10.2 | `C`, `D2 ON` | ✅ |
+| T10.3 | `B`, `D2 OFF` | ✅ |
+| T10.4 | `C`, **`D2 OFF`**, LCD `… OFF BLQ` | ✅ |
+| T10.5 | `D2 ON` | ✅ |
+| T10.6 | `A6 aberto`, `100%`, `D2 OFF`, LCD `BLQ` (mostra `32A FIX`) | ✅ |
+| T10.7 | 89.2 → 11.7 → 15.0 → 21.7 → 33.3 → 53.3 % | ✅ |
+| T10.8 | `21.7%`, LCD `B Conect 13A ALT` | ✅ |
+| T10.9 | `D11 11.7%` com cabo 20 A | ✅ |
+| T10.10 | LCD `B Conect 20A ALT`, `33.3%` | ✅ |
+| T10.11 | `OK \| modo ALT \| limite 9 A \| BLQ` | ✅ |
+| T10.12 | — | ⏳ manual (serial do simulador, Achado 1) |
+
+Os resultados antigos de T2, T5.6, T9.5, T9.6 e "continua LIB" (T3.6/T7.4/T7.5) ficam substituídos pelo T10.

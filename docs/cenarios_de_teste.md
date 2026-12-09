@@ -124,3 +124,26 @@ Na simulação, o relé "RELE D2 (fase + neutro)" deve fechar os dois contatos e
 | T9.6 | KEY3 com limite 63 | volta para 6 A (10,0 %) |
 | T9.7 | KEY2 de novo | FIX → ALT (21,7 %) |
 | T9.8 | KEY1 (tela 3 → 1) | tela principal |
+
+## T10 — FIX com opções fixas e relé OFF → BLQ (substitui T2, T5.6, T9.5, T9.6 e a regra "continua LIB" de T3.6/T7.4/T7.5)
+Regras novas:
+- FIX só aceita **7, 9, 13, 20, 32, 63 A**; KEY3 na tela 3 cicla nessa ordem; `lim` com outro valor → `ERRO`.
+- Em FIX o PWM anuncia **o valor do FIX**, mesmo com cabo menor (escolha do usuário). Sem cabo: 100 %, BLQ.
+- Tela 1: em FIX mostra o limite fixo; em ALT mostra o cabo.
+- Sempre que o relé passa de ON para OFF → **BLQ** (o carro pausar C → B também bloqueia).
+- EEPROM com valor fora da lista ou CRC inválido → padrão **13 A, ALT**.
+
+| # | Situação | Esperado |
+|---|---|---|
+| T10.1 | FIX 32 + cabo 13 A, B | `D11 53.3%`, tela `B Conect 32A FIX` |
+| T10.2 | C + LIB | `D2 ON` |
+| T10.3 | abre CARREGAR (B) | `D2 OFF` e **BLQ** |
+| T10.4 | fecha CARREGAR de novo | continua `D2 OFF` até KEY3/`lib` |
+| T10.5 | KEY3 | `D2 ON` |
+| T10.6 | tira o cabo | `100%`, `D2 OFF`, BLQ |
+| T10.7 | KEY3 na tela 3 a partir de 32 | 63 → 7 → 9 → 13 → 20 → 32 (89,2 / 11,7 / 15,0 / 21,7 / 33,3 / 53,3 %) |
+| T10.8 | KEY2 → ALT | cabo 13 A: `21.7%`, tela `13A ALT` |
+| T10.9 | EEPROM FIX 7 + cabo 20 A | `11.7%` |
+| T10.10 | EEPROM inválida | padrão 13 A ALT (cabo 20 A: `33.3%`) |
+| T10.11 | `lim 9` | `OK … limite 9 A` |
+| T10.12 | `lim 8` / `lim 64` | `ERRO` |

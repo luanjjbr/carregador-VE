@@ -35,7 +35,7 @@
 // TELAS (KEY1 troca 1 -> 2 -> 3 -> 1)
 //   1 Principal: "B Conect 13A ALT" / "---V  1A OFF BLQ"   KEY3 = LIB/BLQ
 //   2 Medicoes:  "CP   +9V  PP 13A" / "Fuga   0mA  14V"
-//   3 Ajuste:    "Modo: ALT   [K2]" / "Limite:  7A [K3]"  KEY2 = ALT/FIX, KEY3 = +1 A
+//   3 Ajuste:    "Modo: ALT   [K2]" / "Limite: 13A [K3]"  KEY2 = ALT/FIX, KEY3 = 7 -> 9 -> 13 -> 20 -> 32 -> 63
 //   Em E/F a tela 1 so mostra "E ERRO"/"F FALHA" no lugar do estado (igual a C/D)
 //
 // PWM DO CP (IEC 61851-1, Anexo A, Tabelas A.4/A.5)
@@ -90,6 +90,8 @@ const uint8_t ipinA_2V495    = A9;   // TL431: referencia do ADC
 // ============================== CONSTANTES ===================================
 const uint8_t LIMITE_MIN = 6;        // A, minimo da norma no CP
 const uint8_t LIMITE_MAX = 63;       // A, maior cabo da norma
+const uint8_t UI8_OPCOES_FIX[] = { 7, 9, 13, 20, 32, 63 };   // FIX: 7, 9 + as correntes dos cabos
+const uint8_t NUM_OPCOES_FIX   = sizeof(UI8_OPCOES_FIX);
 
 const float F_VREF_TL431  = 2.495;   // V (+2V495)
 const float F_GANHO_CP    = 0.206;   // 33k / (127k + 33k)
@@ -151,7 +153,7 @@ const uint8_t NUM_CABOS = sizeof(ST_CABOS) / sizeof(ST_CABOS[0]);
 // ============================== STRUCTS ======================================
 // O que VOCE configura (salvo na EEPROM, menos o b_liberado)
 typedef struct {
-  uint8_t ui8_limiteFixo;   // A (6 a 63)
+  uint8_t ui8_limiteFixo;   // A (7, 9, 13, 20, 32 ou 63)
   bool    b_modoFixo;       // false = ALT (usa o cabo), true = FIX (usa o limite)
   bool    b_liberado;       // false = BLQ, true = LIB (sempre liga em BLQ)
 } st_cfg_t;
@@ -189,7 +191,7 @@ typedef struct {
 } st_leituras_t;
 
 // ============================== GLOBAIS ======================================
-const st_cfg_t ST_CFG_PADRAO = { 7, false, false };   // 7 A, ALT, BLQ
+const st_cfg_t ST_CFG_PADRAO = { 13, false, false };  // 13 A, ALT, BLQ
 
 st_cfg_t      st_cfg  = ST_CFG_PADRAO;   // protegido por xMutexCfg
 st_leituras_t st_leit;                   // protegido por xMutexLeit (cada task escreve os seus campos)
@@ -282,6 +284,19 @@ void salvarCfgEeprom(st_cfg_t st_copia) {
 }
 
 // chamado no setup(), antes do escalonador (nao precisa de mutex)
+// true se o valor e uma das opcoes do FIX
+bool opcaoFixValida(uint8_t ui8_a) {
+  for (uint8_t i = 0; i < NUM_OPCOES_FIX; i++) if (UI8_OPCOES_FIX[i] == ui8_a) return true;
+  return false;
+}
+
+// proxima opcao: 7 -> 9 -> 13 -> 20 -> 32 -> 63 -> 7 (fora da lista -> 7)
+uint8_t proximaOpcaoFix(uint8_t ui8_atual) {
+  for (uint8_t i = 0; i < NUM_OPCOES_FIX; i++)
+    if (UI8_OPCOES_FIX[i] == ui8_atual) return UI8_OPCOES_FIX[(i + 1) % NUM_OPCOES_FIX];
+  return UI8_OPCOES_FIX[0];
+}
+
 const char *carregarCfgEeprom() {
   st_cfg_t st_lida;
   uint16_t ui16_crcSalvo;
@@ -289,7 +304,7 @@ const char *carregarCfgEeprom() {
   EEPROM.get(END_CRC, ui16_crcSalvo);
 
   bool b_crcOk   = crc16Modbus((const uint8_t *)&st_lida, sizeof(st_lida)) == ui16_crcSalvo;
-  bool b_faixaOk = st_lida.ui8_limiteFixo >= LIMITE_MIN && st_lida.ui8_limiteFixo <= LIMITE_MAX;
+  bool b_faixaOk = opcaoFixValida(st_lida.ui8_limiteFixo);    // valor antigo (ex.: 7 A) -> padrao
 
   const char *sz_msg;
   if (b_crcOk && b_faixaOk) {
@@ -493,10 +508,11 @@ uint16_t dutyPorCorrente(uint8_t ui8_a) {
   return (uint16_t) ui8_a * 4 + 640;
 }
 
-// ALT: corrente do cabo | FIX: menor entre o limite e o cabo
+// sem cabo: 0 (sem PWM) | ALT: corrente do cabo | FIX: o limite fixo (escolha do usuario)
 uint8_t correnteDe(const st_cfg_t &st_c, uint8_t ui8_cabo) {
+  if (ui8_cabo < LIMITE_MIN) return 0;
   if (!st_c.b_modoFixo) return ui8_cabo;
-  return min(st_c.ui8_limiteFixo, ui8_cabo);
+  return st_c.ui8_limiteFixo;
 }
 
 // Tabela A.4: em A fica em +12 V continuo; ao entrar em B (com cabo) ja gera o PWM
@@ -548,6 +564,12 @@ void medirCP() {
   uint16_t ui16_duty = decidirDuty(c_est, ui8_i);
   bool     b_rele    = decidirRele(c_est, st_c, ui8_i);
   aplicarRele(b_rele);                               // abre ja (<= 50 ms, norma: 100 ms)
+  static bool b_releAntes = false;
+  if (b_releAntes && !b_rele && st_c.b_liberado) {   // rele desligou (qualquer motivo) -> BLQ
+    st_c.b_liberado = false;
+    mudarCfg(st_c);
+  }
+  b_releAntes = b_rele;
   aplicarCP(ui16_duty);
 
   if (!pegar(xMutexLeit)) return;
@@ -589,7 +611,7 @@ void imprimirLeituras() {
 
 // ============================== LOGICA =======================================
 uint8_t correnteAnunciada(const st_cfg_t &st_c, const st_med_t &st_m) {
-  return correnteDe(st_c, st_m.ui8_correnteCabo);             // ALT: cabo | FIX: nunca acima do cabo
+  return st_c.b_modoFixo ? st_c.ui8_limiteFixo : st_m.ui8_correnteCabo;   // tela: FIX = limite | ALT = cabo
 }
 
 // so libera com cabo valido e carro conectado (B, C ou D)
@@ -689,8 +711,7 @@ void lerBotoes() {
   } else if (ui8_telaAtual == 3) {             // Tela 3: ajuste (salva na EEPROM)
     if (b_c2) st_c.b_modoFixo = !st_c.b_modoFixo;           // KEY2 = ALT <-> FIX
     if (b_c3) {                                              // KEY3 = +1 A (63 -> 6)
-      st_c.ui8_limiteFixo++;
-      if (st_c.ui8_limiteFixo > LIMITE_MAX) st_c.ui8_limiteFixo = LIMITE_MIN;
+      st_c.ui8_limiteFixo = proximaOpcaoFix(st_c.ui8_limiteFixo);
     }
   } else {
     return;
@@ -701,7 +722,7 @@ void lerBotoes() {
 // ============================== COMANDOS SERIAL (Aula 6) =====================
 void imprimirAjuda() {
   imprimirLinhaF(F("Comandos: help | status | stack | med"));
-  imprimirLinhaF(F("          lib | blq | alt | fix | lim <6..63>"));
+  imprimirLinhaF(F("          lib | blq | alt | fix | lim <7|9|13|20|32|63>"));
 }
 
 void imprimirUmaStack(const __FlashStringHelper *sz_nome, TaskHandle_t x_task, uint16_t ui16_total) {
@@ -741,7 +762,7 @@ void executarComando(char *sz_cmd) {
   else if (!strcmp(sz_cmd, "fix"))    st_c.b_modoFixo = true;
   else if (!strncmp(sz_cmd, "lim ", 4)) {
     int i_val = atoi(sz_cmd + 4);
-    if (i_val >= LIMITE_MIN && i_val <= LIMITE_MAX) st_c.ui8_limiteFixo = (uint8_t) i_val;
+    if (i_val > 0 && i_val < 256 && opcaoFixValida((uint8_t) i_val)) st_c.ui8_limiteFixo = (uint8_t) i_val;
     else b_ok = false;
   }
   else b_ok = false;
