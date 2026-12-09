@@ -1,0 +1,811 @@
+// =============================================================================
+// EVSE Modo 3 - Arduino Mega 2560 + FreeRTOS
+// =============================================================================
+// TASKS
+//   TaskCP       (prio 3)  burst do CP (A5) + estado A..F, a cada 50 ms (seguranca)
+//   TaskBlink    (prio 2)  LED da placa (pino 13) a cada 500 ms
+//   TaskRefs     (prio 2)  TL431 (A9), +2V5BUFF (A7/A8), PP (A6), +14V (A3), 250 ms
+//   TaskDisplay  (prio 1)  LCD 16x2 + botoes KEY1..KEY3, 10x/s
+//   TaskSerial   (prio 1)  comandos (Aula 6) + relatorio de medicoes 1x/s ("med" liga/desliga; pausa 5 s ao digitar)
+//   Pilhas (bytes) com folga: ver STACK_xxx e o comando "stack"
+//
+// RECURSOS COMPARTILHADOS (cada um com seu mutex)
+//   xMutexADC    o ADC e um so: quem converte segura o mutex (senao um troca o canal do outro)
+//   xMutexLeit   st_leit (floats nao sao atomicos no AVR de 8 bits)
+//   xMutexCfg    st_cfg + EEPROM
+//   xMutexSerial a Serial (Aula 10)
+//
+// O QUE VEIO DAS AULAS
+//   Aula 1  struct para agrupar dados (st_cfg_t, st_med_t, st_leituras_t)
+//   Aula 2  registrador ADCSRA (prescaler do ADC) com comentario de cada bit
+//   Aula 3  EEPROM com verificacao de integridade
+//   Aula 4  CRC-16 Modbus (polinomio 0xA001) na EEPROM
+//   Aula 5  malloc() com checagem de NULL (buffer do burst do CP)
+//   Aula 6  parser de comandos serial nao bloqueante
+//   Aula 7  malloc() so UMA vez no boot (nunca free em loop: sem fragmentacao)
+//   Aula 8  FreeRTOS + LCD 16x2 (mesma ligacao)
+//   Aula 9  burst sampling com vTaskSuspendAll() (CP sem buracos de preempcao)
+//   Aula 10 mutex na Serial (xMutexSerial)
+//
+// PADRAO DE NOMES (prefixo = tipo)
+//   ui8_ uint8_t | ui16_ uint16_t | i_ int | ul_ unsigned long | b_ bool | c_ char
+//   sz_ texto | f_ float | p_ ponteiro | tk_ TickType_t | st_ struct (st_xxx_t = tipo)
+//   x... handle do FreeRTOS | ipin pino | MAIUSCULO constante
+//
+// TELAS (KEY1 troca 1 -> 2 -> 3 -> 1)
+//   1 Principal: "B Conect 13A ALT" / "---V  1A OFF BLQ"   KEY3 = LIB/BLQ
+//   2 Medicoes:  "CP   +9V  PP 13A" / "Fuga   0mA  14V"
+//   3 Ajuste:    "Modo: ALT   [K2]" / "Limite:  7A [K3]"  KEY2 = ALT/FIX, KEY3 = +1 A
+//   Falha (estado E/F) aparece por cima de qualquer tela
+//
+// AINDA NAO FAZ: nada da rede -> tensao (A0) e correntes RMS dos TCs (A1/A2); gerar o PWM do CP (D11) e ligar o rele (D2).
+// =============================================================================
+
+#include <Arduino_FreeRTOS.h>
+#include <semphr.h>
+#include <LiquidCrystal.h>
+#include <EEPROM.h>
+#include <stdlib.h>
+
+// ============================== PINOS ========================================
+const int ipinLED = 13;   // LED "L" do Mega (D13 livre no esquematico)
+
+// LCD 16x2 (ligacao da Aula 8)
+const int ipinDB7 = 23, ipinDB6 = 25, ipinDB5 = 27, ipinDB4 = 29;
+const int ipinE   = 39, ipinRW  = 41, ipinRS  = 43, ipinV0  = 45;
+const int ipinVDD = 47, ipinVSS = 49, ipin15  = 51, ipin16  = 53;
+
+// Botoes KEY1..KEY3 (PCB: pull-up 10k + 100 nF): solto = HIGH, apertado = LOW
+// CONFIRMAR: pinos herdados do encoder do esquematico (CLK=D10, DT=D9, SW=D8)
+const int ipinKEY1 = 10, ipinKEY2 = 9, ipinKEY3 = 8;
+
+// Analogicos (Sheet_PCBCharger REV 1.0). A0, A1 e A2 (rede) ficam de fora por enquanto.
+// A1 (TC1 IFASE) e A2 (TC2 IDIFF) ficam de fora por enquanto (RMS = rede)
+const uint8_t ipinA_14V      = A3;   // +14V / 11 (R7 100k / R8 10k)
+const uint8_t ipinA_CP       = A5;   // ADC_VA = 2V5BUFF + 0,206 x Vcp
+const uint8_t ipinA_PP       = A6;   // R17 470 para +5V, Rc do cabo para PE
+const uint8_t ipinA_2V5BUFF  = A7;   // zero do CP
+const uint8_t ipinA_2V5BUFF2 = A8;   // zero dos TCs
+const uint8_t ipinA_2V495    = A9;   // TL431: referencia do ADC
+
+// ============================== CONSTANTES ===================================
+const uint8_t LIMITE_MIN = 6;        // A, minimo da norma no CP
+const uint8_t LIMITE_MAX = 63;       // A, maior cabo da norma
+
+const float F_VREF_TL431  = 2.495;   // V (+2V495)
+const float F_GANHO_CP    = 0.206;   // 33k / (127k + 33k)
+const float F_DIVISOR_14V = 11.0;    // (100k + 10k) / 10k
+const float F_R_PULLUP_PP = 470.0;   // R17
+const float F_R_BURDEN    = 448.9;   // R36/R41 470 // trimpot 10k (CONFIRMAR trimpot)
+const float F_RELACAO_TC  = 1000.0;  // CONFIRMAR modelo do TC
+
+// Pilhas das tasks: neste port AVR StackType_t = uint8_t -> valores em BYTES.
+// Folga proposital (bem acima do medido com o comando "stack"); RAM total 8 KB.
+const uint16_t STACK_CP       = 384;   // burst + float
+const uint16_t STACK_BLINK    = 192;
+const uint16_t STACK_REFS     = 384;   // float
+const uint16_t STACK_DISPLAY  = 640;   // snprintf + LiquidCrystal
+const uint16_t STACK_SERIAL   = 768;   // parser + Serial.print(float)
+
+const TickType_t TK_ESPERA_MUTEX = pdMS_TO_TICKS(200);
+const TickType_t TK_FIM_COMANDO  = pdMS_TO_TICKS(1000); // sem Enter: 1 s parado = fim do comando
+const TickType_t TK_PAUSA_RELATORIO = pdMS_TO_TICKS(5000);  // chegou tecla: relatorio para 5 s
+const uint8_t    UI8_FOLGA_TX    = 48; // espaco minimo no buffer TX (64) antes de cada linha
+
+const uint8_t  NUM_AMOSTRAS_DC   = 16;     // media das leituras DC
+const uint8_t  TAM_BURST_CP      = 64;     // amostras do CP (~2 ms com ADC a 500 kHz)
+
+// ============================== LISTAS (tabelas) =============================
+// Estados do CP pela tensao do patamar alto (IEC 61851-1, +-1 V)
+typedef struct {
+  char        c_estado;
+  float       f_vMin;
+  float       f_vMax;
+  const char *sz_nome;      // texto do display (ate 8 letras)
+} st_estado_cp_t;
+
+const st_estado_cp_t ST_ESTADOS_CP[] = {
+  { 'A',  11.0,  13.0, "A Livre"  },   // sem veiculo
+  { 'B',   8.0,  10.0, "B Conect" },   // veiculo conectado
+  { 'C',   5.0,   7.0, "C Carreg" },   // carregando
+  { 'D',   2.0,   4.0, "D Ventil" },   // carregando com ventilacao
+  { 'E',  -1.0,   1.0, "E ERRO"   },   // CP em curto com PE
+  { 'F', -13.0, -11.0, "F FALHA"  },   // EVSE indisponivel (-12 V)
+};
+const uint8_t NUM_ESTADOS_CP = sizeof(ST_ESTADOS_CP) / sizeof(ST_ESTADOS_CP[0]);
+
+// Cabos pelo Rc do PP (IEC 61851-1 Tabela B.3; nota "carregador-VE - Tipos de cabo")
+typedef struct {
+  uint16_t ui16_ohms;       // Rc nominal
+  uint16_t ui16_ohmsMax;    // limite superior da faixa
+  uint8_t  ui8_amps;        // corrente do cabo
+} st_cabo_t;
+
+const st_cabo_t ST_CABOS[] = {
+  {  100,  160, 63 },
+  {  220,  450, 32 },
+  {  680, 1000, 20 },
+  { 1500, 2700, 13 },
+};
+const uint8_t NUM_CABOS = sizeof(ST_CABOS) / sizeof(ST_CABOS[0]);
+
+// ============================== STRUCTS ======================================
+// O que VOCE configura (salvo na EEPROM, menos o b_liberado)
+typedef struct {
+  uint8_t ui8_limiteFixo;   // A (6 a 63)
+  bool    b_modoFixo;       // false = ALT (usa o cabo), true = FIX (usa o limite)
+  bool    b_liberado;       // false = BLQ, true = LIB (sempre liga em BLQ)
+} st_cfg_t;
+
+// Resumo inteiro para o display (montado a partir de st_leit)
+typedef struct {
+  char    c_estadoCP;       // 'A'..'F'
+  uint8_t ui8_correnteCabo; // A (0 = sem cabo / invalido)
+  int     i_tensaoRede;     // V (0 = ainda nao medida)
+  int     i_correnteMed;    // A
+  int     i_tensaoCP;       // V, patamar alto
+  int     i_fugaMa;         // mA
+  int     i_fonte14V;       // V
+  bool    b_releLigado;
+} st_med_t;
+
+// Leituras completas (em unidades)
+typedef struct {
+  float    f_voltsPorPasso; // V por passo do ADC (calibrado pelo TL431)
+  float    f_vcc;           // V, AVCC real
+  float    f_2v5buff;       // V, A7
+  float    f_2v5buff2;      // V, A8
+  float    f_cpAlto;        // V
+  float    f_cpBaixo;       // V
+  float    f_ppVolts;       // V
+  float    f_ppOhms;        // Ohm (-1 = aberto)
+  uint8_t  ui8_cabo;        // A
+  float    f_iFase;         // A rms
+  float    f_iFugaMa;       // mA rms
+  float    f_fonte14V;      // V
+  char     c_estadoCP;
+  bool     b_refOk;         // TL431 dentro da faixa
+} st_leituras_t;
+
+// ============================== GLOBAIS ======================================
+const st_cfg_t ST_CFG_PADRAO = { 7, false, false };   // 7 A, ALT, BLQ
+
+st_cfg_t      st_cfg  = ST_CFG_PADRAO;   // protegido por xMutexCfg
+st_leituras_t st_leit;                   // protegido por xMutexLeit (cada task escreve os seus campos)
+
+uint16_t *p_ui16_burstCP = NULL;         // malloc() UMA vez no setup (Aula 5/7)
+
+SemaphoreHandle_t xMutexSerial = NULL;   // Aula 10: uma task por vez na Serial
+SemaphoreHandle_t xMutexCfg    = NULL;   // st_cfg + EEPROM
+SemaphoreHandle_t xMutexADC    = NULL;   // o ADC
+SemaphoreHandle_t xMutexLeit   = NULL;   // st_leit
+
+TaskHandle_t xTaskCP = NULL, xTaskBlink = NULL, xTaskRefs = NULL,
+             xTaskDisplay = NULL, xTaskSerial = NULL;
+
+LiquidCrystal lcd(ipinRS, ipinRW, ipinE, ipinDB4, ipinDB5, ipinDB6, ipinDB7);
+uint8_t ui8_telaAtual = 1;               // so a TaskDisplay usa
+bool    b_relatorioLigado = true;        // comando "med" liga/desliga (so a TaskSerial usa)
+
+void TaskCP(void *pvParameters);
+void TaskBlink(void *pvParameters);
+void TaskRefs(void *pvParameters);
+void TaskDisplay(void *pvParameters);
+void TaskSerial(void *pvParameters);
+
+// mutex so depois que o escalonador comecou (no setup roda direto, sozinho)
+bool rtosRodando() {
+  return xTaskGetSchedulerState() == taskSCHEDULER_RUNNING;
+}
+bool pegar(SemaphoreHandle_t x_mutex) {
+  return !rtosRodando() || xSemaphoreTake(x_mutex, TK_ESPERA_MUTEX) == pdTRUE;
+}
+void soltar(SemaphoreHandle_t x_mutex) {
+  if (rtosRodando()) xSemaphoreGive(x_mutex);
+}
+
+// ============================== SERIAL (mutex) ===============================
+bool serialPegar() {
+  return xSemaphoreTake(xMutexSerial, pdMS_TO_TICKS(500)) == pdTRUE;
+}
+void serialSoltar() {
+  xSemaphoreGive(xMutexSerial);
+}
+
+// heap_3 = malloc da avr-libc: o heap cresce de __heap_start ate __brkval
+extern char __heap_start;
+extern char *__brkval;
+int ramLivre() {
+  char *p_topo = __brkval ? __brkval : &__heap_start;
+  return (int)(RAMEND + 1) - (int) p_topo;           // ainda livre para novos malloc
+}
+
+// espera espaco no buffer TX dormindo (vTaskDelay) em vez de travar dentro do Serial.print
+void esperarTx() {
+  while (Serial.availableForWrite() < UI8_FOLGA_TX) vTaskDelay(1);
+}
+
+// texto da flash de qualquer tamanho: escreve so quando cabe no buffer TX (nunca enche)
+void imprimirLinhaF(const __FlashStringHelper *p_texto) {
+  PGM_P p_c = reinterpret_cast<PGM_P>(p_texto);
+  char c;
+  while ((c = pgm_read_byte(p_c++)) != '\0') {
+    while (Serial.availableForWrite() < 8) vTaskDelay(1);
+    Serial.write(c);
+  }
+  esperarTx();
+  Serial.println();
+}
+
+// ============================== CFG (mutex) + EEPROM com CRC-16 ==============
+const int END_CFG = 0;                               // struct no endereco 0
+const int END_CRC = END_CFG + sizeof(st_cfg_t);      // CRC-16 logo depois
+
+// CRC-16 Modbus (Aula 4): polinomio 0xA001, inicio 0xFFFF
+uint16_t crc16Modbus(const uint8_t *p_dados, size_t n) {
+  uint16_t ui16_crc = 0xFFFF;
+  for (size_t i = 0; i < n; i++) {
+    ui16_crc ^= p_dados[i];
+    for (uint8_t b = 0; b < 8; b++)
+      ui16_crc = (ui16_crc & 0x0001) ? (ui16_crc >> 1) ^ 0xA001 : (ui16_crc >> 1);
+  }
+  return ui16_crc;
+}
+
+// grava so o que mudou (EEPROM.put) e nunca grava LIB
+void salvarCfgEeprom(st_cfg_t st_copia) {
+  st_copia.b_liberado = false;
+  uint16_t ui16_crc = crc16Modbus((const uint8_t *)&st_copia, sizeof(st_copia));
+  EEPROM.put(END_CFG, st_copia);
+  EEPROM.put(END_CRC, ui16_crc);
+}
+
+// chamado no setup(), antes do escalonador (nao precisa de mutex)
+const char *carregarCfgEeprom() {
+  st_cfg_t st_lida;
+  uint16_t ui16_crcSalvo;
+  EEPROM.get(END_CFG, st_lida);
+  EEPROM.get(END_CRC, ui16_crcSalvo);
+
+  bool b_crcOk   = crc16Modbus((const uint8_t *)&st_lida, sizeof(st_lida)) == ui16_crcSalvo;
+  bool b_faixaOk = st_lida.ui8_limiteFixo >= LIMITE_MIN && st_lida.ui8_limiteFixo <= LIMITE_MAX;
+
+  const char *sz_msg;
+  if (b_crcOk && b_faixaOk) {
+    st_cfg = st_lida;
+    sz_msg = "CFG: lida da EEPROM (CRC-16 ok)";
+  } else {
+    st_cfg = ST_CFG_PADRAO;                          // vazia ou corrompida
+    salvarCfgEeprom(st_cfg);
+    sz_msg = "CFG: CRC-16 invalido -> padrao gravado";
+  }
+  st_cfg.b_liberado = false;                         // sempre liga em BLQ
+  return sz_msg;
+}
+
+st_cfg_t lerCfg() {
+  st_cfg_t st_copia = ST_CFG_PADRAO;
+  if (xSemaphoreTake(xMutexCfg, pdMS_TO_TICKS(100)) == pdTRUE) {
+    st_copia = st_cfg;
+    xSemaphoreGive(xMutexCfg);
+  }
+  return st_copia;
+}
+
+// muda a cfg; salva na EEPROM so se modo ou limite mudaram
+void mudarCfg(const st_cfg_t &st_nova) {
+  if (xSemaphoreTake(xMutexCfg, pdMS_TO_TICKS(100)) != pdTRUE) return;
+  bool b_salvar = st_nova.ui8_limiteFixo != st_cfg.ui8_limiteFixo ||
+                  st_nova.b_modoFixo     != st_cfg.b_modoFixo;
+  st_cfg = st_nova;
+  if (b_salvar) salvarCfgEeprom(st_cfg);
+  xSemaphoreGive(xMutexCfg);
+}
+
+// ============================== LEITURAS (mutex) =============================
+// copia inteira de st_leit (quem le nao ve metade de um float sendo escrito)
+st_leituras_t lerLeituras() {
+  st_leituras_t st_copia;
+  if (pegar(xMutexLeit)) {
+    st_copia = st_leit;
+    soltar(xMutexLeit);
+  } else {
+    memset(&st_copia, 0, sizeof(st_copia));
+    st_copia.c_estadoCP = 'F';                      // sem dado = trata como falha
+  }
+  return st_copia;
+}
+
+// resumo em inteiros para o display
+st_med_t lerMed() {
+  st_leituras_t st_l = lerLeituras();
+  st_med_t st_m;
+  st_m.c_estadoCP       = st_l.c_estadoCP;
+  st_m.ui8_correnteCabo = st_l.ui8_cabo;
+  st_m.i_tensaoRede     = 0;                        // A0 ainda nao medido
+  st_m.i_correnteMed    = (int) round(st_l.f_iFase);
+  st_m.i_tensaoCP       = (int) round(st_l.f_cpAlto);
+  st_m.i_fugaMa         = (int) round(st_l.f_iFugaMa);
+  st_m.i_fonte14V       = (int) round(st_l.f_fonte14V);
+  st_m.b_releLigado     = false;                    // rele ainda nao comandado
+  return st_m;
+}
+
+// ============================== ADC (mutex) ==================================
+// Aula 2: ADCSRA bits ADPS2..0 = prescaler do clock do ADC.
+// 101 = /32 -> 16 MHz / 32 = 500 kHz -> ~28 us por conversao (o padrao /128 leva ~112 us).
+// Mais rapido para pegar os dois patamares do PWM do CP; 10 bits continuam uteis.
+void configurarADC() {
+  ADCSRA = (ADCSRA & ~(_BV(ADPS2) | _BV(ADPS1) | _BV(ADPS0)))  // limpa ADPS2..0
+         | _BV(ADPS2) | _BV(ADPS0);                           // ADPS = 101 -> /32
+}
+
+// Uma conversao direto nos registradores (Aula 2), COM TIMEOUT.
+// O analogRead() espera o bit ADSC para sempre: se o ADC nao terminar, a task trava
+// segurando o xMutexADC e as tasks de prioridade menor param.
+// Aqui: ~28 us normais; desiste em ~1 ms, devolve ADC_ERRO e a medicao e descartada.
+const uint16_t ADC_ERRO = 0xFFFF;
+uint16_t adcLer(uint8_t ipin) {
+  uint8_t ui8_canal = ipin - A0;                     // A0..A15 -> 0..15 (Mega)
+  ADCSRB = (ADCSRB & ~_BV(MUX5)) | ((ui8_canal & 0x08) ? _BV(MUX5) : 0);  // canais 8..15
+  ADMUX  = _BV(REFS0) | (ui8_canal & 0x07);          // referencia AVCC + canal
+  ADCSRA |= _BV(ADSC);                               // inicia a conversao
+  uint16_t ui16_espera = 0;
+  while (ADCSRA & _BV(ADSC)) {                       // ADSC volta a 0 no fim
+    if (++ui16_espera > 4000) return ADC_ERRO;       // ~1 ms: desiste
+  }
+  return ADC;                                        // le ADCL e depois ADCH
+}
+
+// media de 16 leituras (descarta a 1a: troca de canal). Segura o ADC so durante a media.
+// Retorna ADC_ERRO se nao conseguiu o ADC ou se alguma conversao falhou.
+uint16_t lerMedia(uint8_t ipin) {
+  if (!pegar(xMutexADC)) return ADC_ERRO;
+  uint32_t ul_soma = 0;
+  bool b_ok = adcLer(ipin) != ADC_ERRO;              // descarta a 1a
+  for (uint8_t i = 0; b_ok && i < NUM_AMOSTRAS_DC; i++) {
+    uint16_t ui16_v = adcLer(ipin);
+    if (ui16_v == ADC_ERRO) b_ok = false;
+    else ul_soma += ui16_v;
+  }
+  soltar(xMutexADC);
+  return b_ok ? ul_soma / NUM_AMOSTRAS_DC : ADC_ERRO;
+}
+
+float paraVolts(uint16_t ui16_adc, float f_voltsPorPasso) {
+  return ui16_adc * f_voltsPorPasso;
+}
+
+// ============================== TaskRefs: referencias, PP e +14V =============
+uint8_t caboPorOhms(float f_r) {
+  if (f_r < 70) return 0;                            // curto / invalido
+  for (uint8_t i = 0; i < NUM_CABOS; i++)
+    if (f_r < ST_CABOS[i].ui16_ohmsMax) return ST_CABOS[i].ui8_amps;
+  return 0;                                          // fora da norma
+}
+
+// TL431 em A9: volts por passo = 2,495 / leitura (esperado ~511)
+// PP: Rc = 470 x V / (Vcc - V)  (CONFIRMAR: +5V do R17 = mesmo 5 V do AVCC)
+void medirRefs() {
+  uint16_t ui16_tl  = lerMedia(ipinA_2V495);
+  uint16_t ui16_b1  = lerMedia(ipinA_2V5BUFF);
+  uint16_t ui16_b2  = lerMedia(ipinA_2V5BUFF2);
+  uint16_t ui16_pp  = lerMedia(ipinA_PP);
+  uint16_t ui16_14v = lerMedia(ipinA_14V);
+  if (ui16_tl == ADC_ERRO || ui16_b1 == ADC_ERRO || ui16_b2 == ADC_ERRO ||
+      ui16_pp == ADC_ERRO || ui16_14v == ADC_ERRO) return;   // ADC ocupado/falhou: tenta na proxima
+
+  st_leituras_t st_n;                                // calcula fora do mutex
+  st_n.b_refOk = (ui16_tl >= 450 && ui16_tl <= 570);
+  st_n.f_voltsPorPasso = st_n.b_refOk ? F_VREF_TL431 / ui16_tl
+                                      : 5.0 / 1023.0;         // absurda: usa o nominal
+  st_n.f_vcc      = 1023.0 * st_n.f_voltsPorPasso;
+  st_n.f_2v5buff  = paraVolts(ui16_b1, st_n.f_voltsPorPasso);
+  st_n.f_2v5buff2 = paraVolts(ui16_b2, st_n.f_voltsPorPasso);
+  st_n.f_fonte14V = paraVolts(ui16_14v, st_n.f_voltsPorPasso) * F_DIVISOR_14V;
+  st_n.f_ppVolts  = paraVolts(ui16_pp, st_n.f_voltsPorPasso);
+  if (st_n.f_ppVolts >= st_n.f_vcc - 0.05) {         // aberto: sem cabo
+    st_n.f_ppOhms = -1;
+    st_n.ui8_cabo = 0;
+  } else {
+    st_n.f_ppOhms = F_R_PULLUP_PP * st_n.f_ppVolts / (st_n.f_vcc - st_n.f_ppVolts);
+    st_n.ui8_cabo = caboPorOhms(st_n.f_ppOhms);
+  }
+
+  if (!pegar(xMutexLeit)) return;
+  st_leit.b_refOk         = st_n.b_refOk;
+  st_leit.f_voltsPorPasso = st_n.f_voltsPorPasso;
+  st_leit.f_vcc           = st_n.f_vcc;
+  st_leit.f_2v5buff       = st_n.f_2v5buff;
+  st_leit.f_2v5buff2      = st_n.f_2v5buff2;
+  st_leit.f_fonte14V      = st_n.f_fonte14V;
+  st_leit.f_ppVolts       = st_n.f_ppVolts;
+  st_leit.f_ppOhms        = st_n.f_ppOhms;
+  st_leit.ui8_cabo        = st_n.ui8_cabo;
+  soltar(xMutexLeit);
+}
+
+// ============================== TaskCP: Control Pilot ========================
+char estadoPorTensao(float f_v) {
+  for (uint8_t i = 0; i < NUM_ESTADOS_CP; i++)
+    if (f_v >= ST_ESTADOS_CP[i].f_vMin && f_v <= ST_ESTADOS_CP[i].f_vMax)
+      return ST_ESTADOS_CP[i].c_estado;
+  return 'F';                                        // fora de todas as faixas = falha
+}
+
+// Estado pelo patamar alto; com PWM, o baixo tem que ser -12 V (senao falta o diodo do VE)
+char decidirEstado(float f_alto, float f_baixo) {
+  char c_estado = estadoPorTensao(f_alto);
+  bool b_temPwm = (f_alto - f_baixo) > 3.0;
+  if (b_temPwm && c_estado >= 'B' && c_estado <= 'D' && f_baixo > -11.0)
+    return 'F';
+  return c_estado;
+}
+
+// Aula 9: burst sem preempcao (vTaskSuspendAll) -> 64 amostras seguidas (~2 ms = 2 periodos)
+void medirCP() {
+  st_leituras_t st_r = lerLeituras();                // escala e zero vindos da TaskRefs
+  if (st_r.f_voltsPorPasso <= 0) return;             // TaskRefs ainda nao mediu
+
+  if (!pegar(xMutexADC)) return;
+  bool b_ok = adcLer(ipinA_CP) != ADC_ERRO;          // descarta (troca de canal)
+  vTaskSuspendAll();
+  for (uint8_t i = 0; b_ok && i < TAM_BURST_CP; i++) {
+    p_ui16_burstCP[i] = adcLer(ipinA_CP);
+    if (p_ui16_burstCP[i] == ADC_ERRO) b_ok = false;
+  }
+  xTaskResumeAll();
+  soltar(xMutexADC);
+  if (!b_ok) return;                                 // conversao falhou: mantem a anterior
+
+  uint16_t ui16_max = 0, ui16_min = 1023;
+  for (uint8_t i = 0; i < TAM_BURST_CP; i++) {
+    if (p_ui16_burstCP[i] > ui16_max) ui16_max = p_ui16_burstCP[i];
+    if (p_ui16_burstCP[i] < ui16_min) ui16_min = p_ui16_burstCP[i];
+  }
+  float f_alto  = (paraVolts(ui16_max, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
+  float f_baixo = (paraVolts(ui16_min, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
+  char  c_est   = decidirEstado(f_alto, f_baixo);
+
+  if (!pegar(xMutexLeit)) return;
+  st_leit.f_cpAlto   = f_alto;
+  st_leit.f_cpBaixo  = f_baixo;
+  st_leit.c_estadoCP = c_est;
+  soltar(xMutexLeit);
+}
+
+// so chamar com o xMutexSerial pego
+// tudo numa linha, uma entrada ao lado da outra (A0, A1 e A2 = rede, ainda nao medidos):
+// A3 13.94 V | A5 9.00/-12.02 V B | A6 1492 Ohm 13 A | A7 2.500 V | A8 2.500 V | A9 4.892 mV/passo
+//   A3 = +14V | A5 = CP alto/baixo + estado | A6 = Rc do cabo + corrente | A7/A8 = zeros | A9 = TL431
+void imprimirLeituras() {
+  st_leituras_t st_l = lerLeituras();                // copia: nao segura o mutex imprimindo
+  esperarTx(); Serial.print(F("A3 ")); Serial.print(st_l.f_fonte14V, 2); Serial.print(F(" V"));
+  esperarTx(); Serial.print(F(" | A5 ")); Serial.print(st_l.f_cpAlto, 2);
+               Serial.print('/'); Serial.print(st_l.f_cpBaixo, 2);
+               Serial.print(F(" V ")); Serial.print(st_l.c_estadoCP);
+  esperarTx(); Serial.print(F(" | A6 "));
+  if (st_l.f_ppOhms < 0) Serial.print(F("aberto"));
+  else { Serial.print(st_l.f_ppOhms, 0); Serial.print(F(" Ohm ")); Serial.print(st_l.ui8_cabo); Serial.print(F(" A")); }
+  esperarTx(); Serial.print(F(" | A7 ")); Serial.print(st_l.f_2v5buff, 3);  Serial.print(F(" V"));
+  esperarTx(); Serial.print(F(" | A8 ")); Serial.print(st_l.f_2v5buff2, 3); Serial.print(F(" V"));
+  esperarTx(); Serial.print(F(" | A9 ")); Serial.print(st_l.f_voltsPorPasso * 1000.0, 3);
+               Serial.println(st_l.b_refOk ? F(" mV/passo") : F(" mV/passo (nominal)"));
+}
+
+// ============================== LOGICA =======================================
+uint8_t correnteAnunciada(const st_cfg_t &st_c, const st_med_t &st_m) {
+  if (!st_c.b_modoFixo) return st_m.ui8_correnteCabo;          // ALT: usa o cabo
+  return min(st_c.ui8_limiteFixo, st_m.ui8_correnteCabo);      // FIX: nunca acima do cabo
+}
+
+const char *nomeEstado(char c_estado) {
+  for (uint8_t i = 0; i < NUM_ESTADOS_CP; i++)
+    if (ST_ESTADOS_CP[i].c_estado == c_estado) return ST_ESTADOS_CP[i].sz_nome;
+  return "F FALHA";
+}
+
+// ============================== DISPLAY ======================================
+void iniciarDisplay() {
+  pinMode(ipinVDD, OUTPUT); digitalWrite(ipinVDD, HIGH); // alimentacao +
+  pinMode(ipinVSS, OUTPUT); digitalWrite(ipinVSS, LOW);  // alimentacao -
+  pinMode(ipin15,  OUTPUT); digitalWrite(ipin15,  LOW);  // pino 15 do LCD (igual Aula 8)
+  pinMode(ipin16,  OUTPUT); digitalWrite(ipin16,  HIGH); // pino 16 do LCD (igual Aula 8)
+  analogWrite(ipinV0, 64);                               // contraste (0 a 255)
+  lcd.begin(16, 2);
+}
+
+// escreve as 2 linhas sem lcd.clear (nao pisca); completa com espacos ate 16
+void escreverLinhas(const char *sz_linha1, const char *sz_linha2) {
+  char sz_l[17];
+  snprintf(sz_l, sizeof(sz_l), "%-16s", sz_linha1); lcd.setCursor(0, 0); lcd.print(sz_l);
+  snprintf(sz_l, sizeof(sz_l), "%-16s", sz_linha2); lcd.setCursor(0, 1); lcd.print(sz_l);
+}
+
+// Tela 1: "B Conect 13A ALT" / "---V  1A OFF BLQ"
+void telaPrincipal(const st_cfg_t &st_c, const st_med_t &st_m) {
+  char sz_l1[17], sz_l2[17], sz_rede[5];
+  if (st_m.i_tensaoRede > 0) snprintf(sz_rede, sizeof(sz_rede), "%3dV", st_m.i_tensaoRede);
+  else                       strcpy(sz_rede, "---V");
+  snprintf(sz_l1, sizeof(sz_l1), "%-8s %2dA %s", nomeEstado(st_m.c_estadoCP),
+           correnteAnunciada(st_c, st_m), st_c.b_modoFixo ? "FIX" : "ALT");
+  snprintf(sz_l2, sizeof(sz_l2), "%s %2dA %3s %s", sz_rede, st_m.i_correnteMed,
+           st_m.b_releLigado ? "ON" : "OFF", st_c.b_liberado ? "LIB" : "BLQ");
+  escreverLinhas(sz_l1, sz_l2);
+}
+
+// Tela 2: "CP   +9V  PP 13A" / "Fuga   0mA  14V"
+void telaMedicoes(const st_med_t &st_m) {
+  char sz_l1[17], sz_l2[17];
+  snprintf(sz_l1, sizeof(sz_l1), "CP %+4dV  PP %2dA", st_m.i_tensaoCP, st_m.ui8_correnteCabo);
+  snprintf(sz_l2, sizeof(sz_l2), "Fuga %3dmA %3dV", st_m.i_fugaMa, st_m.i_fonte14V);
+  escreverLinhas(sz_l1, sz_l2);
+}
+
+// Tela 3: "Modo: ALT   [K2]" / "Limite:  7A [K3]"
+void telaAjuste(const st_cfg_t &st_c) {
+  char sz_l1[17], sz_l2[17];
+  snprintf(sz_l1, sizeof(sz_l1), "Modo: %s   [K2]", st_c.b_modoFixo ? "FIX" : "ALT");
+  snprintf(sz_l2, sizeof(sz_l2), "Limite: %2dA [K3]", st_c.ui8_limiteFixo);
+  escreverLinhas(sz_l1, sz_l2);
+}
+
+// Falha: por cima de qualquer tela
+void telaFalha(const st_med_t &st_m) {
+  escreverLinhas(nomeEstado(st_m.c_estadoCP), "Remova o cabo");
+}
+
+// ============================== BOTOES =======================================
+void iniciarBotoes() {
+  pinMode(ipinKEY1, INPUT);   // pull-up ja esta na placa
+  pinMode(ipinKEY2, INPUT);
+  pinMode(ipinKEY3, INPUT);
+}
+
+bool apertado(int i_pino) {
+  return digitalRead(i_pino) == LOW;
+}
+
+// true so no instante em que o botao passa de solto para apertado
+bool cliqueKEY(int i_pino, bool &b_anterior) {
+  bool b_agora  = apertado(i_pino);
+  bool b_clique = b_agora && !b_anterior;
+  b_anterior = b_agora;
+  return b_clique;
+}
+
+void lerBotoes() {
+  static bool b_k1 = false, b_k2 = false, b_k3 = false;
+  bool b_c1 = cliqueKEY(ipinKEY1, b_k1);
+  bool b_c2 = cliqueKEY(ipinKEY2, b_k2);
+  bool b_c3 = cliqueKEY(ipinKEY3, b_k3);
+
+  if (b_c1) {                                  // KEY1: troca de tela 1 -> 2 -> 3 -> 1
+    ui8_telaAtual = (ui8_telaAtual % 3) + 1;
+    lcd.clear();
+  }
+  if (!b_c2 && !b_c3) return;
+
+  st_cfg_t st_c = lerCfg();
+  if (ui8_telaAtual == 1 && b_c3) {            // Tela 1: KEY3 = LIB <-> BLQ (nao salva)
+    st_c.b_liberado = !st_c.b_liberado;
+  } else if (ui8_telaAtual == 3) {             // Tela 3: ajuste (salva na EEPROM)
+    if (b_c2) st_c.b_modoFixo = !st_c.b_modoFixo;           // KEY2 = ALT <-> FIX
+    if (b_c3) {                                              // KEY3 = +1 A (63 -> 6)
+      st_c.ui8_limiteFixo++;
+      if (st_c.ui8_limiteFixo > LIMITE_MAX) st_c.ui8_limiteFixo = LIMITE_MIN;
+    }
+  } else {
+    return;
+  }
+  mudarCfg(st_c);
+}
+
+// ============================== COMANDOS SERIAL (Aula 6) =====================
+void imprimirAjuda() {
+  imprimirLinhaF(F("Comandos: help | status | stack | med"));
+  imprimirLinhaF(F("          lib | blq | alt | fix | lim <6..63>"));
+}
+
+void imprimirUmaStack(const __FlashStringHelper *sz_nome, TaskHandle_t x_task, uint16_t ui16_total) {
+  esperarTx();
+  Serial.print(sz_nome); Serial.print(uxTaskGetStackHighWaterMark(x_task));
+  Serial.print(F(" de ")); Serial.println(ui16_total);
+}
+
+void imprimirStack() {
+  esperarTx(); Serial.println(F("Stack livre (bytes que nunca foram usados):"));
+  imprimirUmaStack(F("  CP       "), xTaskCP,       STACK_CP);
+  imprimirUmaStack(F("  Blink    "), xTaskBlink,    STACK_BLINK);
+  imprimirUmaStack(F("  Refs     "), xTaskRefs,     STACK_REFS);
+  imprimirUmaStack(F("  Display  "), xTaskDisplay,  STACK_DISPLAY);
+  imprimirUmaStack(F("  Serial   "), xTaskSerial,   STACK_SERIAL);
+  esperarTx(); Serial.print(F("RAM livre acima do heap: ")); Serial.println(ramLivre());
+}
+
+// executa uma linha ja em minusculas; responde com o mutex da Serial pego
+void executarComando(char *sz_cmd) {
+  st_cfg_t st_c = lerCfg();
+  bool b_mudou = true;
+  bool b_ok = true;
+
+  if (!strcmp(sz_cmd, "help") || !strcmp(sz_cmd, "?")) { b_mudou = false; }
+  else if (!strcmp(sz_cmd, "status")) { b_mudou = false; }
+  else if (!strcmp(sz_cmd, "stack"))  { b_mudou = false; }
+  else if (!strcmp(sz_cmd, "med"))    { b_mudou = false; b_relatorioLigado = !b_relatorioLigado; }
+  else if (!strcmp(sz_cmd, "lib"))    st_c.b_liberado = true;
+  else if (!strcmp(sz_cmd, "blq"))    st_c.b_liberado = false;
+  else if (!strcmp(sz_cmd, "alt"))    st_c.b_modoFixo = false;
+  else if (!strcmp(sz_cmd, "fix"))    st_c.b_modoFixo = true;
+  else if (!strncmp(sz_cmd, "lim ", 4)) {
+    int i_val = atoi(sz_cmd + 4);
+    if (i_val >= LIMITE_MIN && i_val <= LIMITE_MAX) st_c.ui8_limiteFixo = (uint8_t) i_val;
+    else b_ok = false;
+  }
+  else b_ok = false;
+
+  if (b_ok && b_mudou) mudarCfg(st_c);
+
+  if (!serialPegar()) return;
+  if (!b_ok) {
+    esperarTx();
+    Serial.println(F("ERRO (digite help)"));
+  } else if (!strcmp(sz_cmd, "help") || !strcmp(sz_cmd, "?")) {
+    imprimirAjuda();
+  } else if (!strcmp(sz_cmd, "status")) {
+    imprimirLeituras();
+  } else if (!strcmp(sz_cmd, "stack")) {
+    imprimirStack();
+  } else if (!strcmp(sz_cmd, "med")) {
+    esperarTx();
+    Serial.println(b_relatorioLigado ? F("OK | envio das medicoes LIGADO (1x/s)")
+                                     : F("OK | envio das medicoes DESLIGADO (use status)"));
+  } else {
+    st_c = lerCfg();
+    esperarTx();
+    Serial.print(F("OK | modo ")); Serial.print(st_c.b_modoFixo ? F("FIX") : F("ALT"));
+    Serial.print(F(" | limite ")); Serial.print(st_c.ui8_limiteFixo);
+    Serial.print(F(" A | ")); Serial.println(st_c.b_liberado ? F("LIB") : F("BLQ"));
+  }
+  serialSoltar();
+}
+
+// ============================== PROGRAMA =====================================
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("EVSE Modo 3 - Mega 2560 (9600). Digite 'help'."));
+
+  // Aula 5/7: malloc UMA vez, com checagem de NULL; nunca liberado
+  p_ui16_burstCP = (uint16_t *) malloc(TAM_BURST_CP * sizeof(uint16_t));
+  xMutexSerial   = xSemaphoreCreateMutex();
+  xMutexCfg      = xSemaphoreCreateMutex();
+  xMutexADC      = xSemaphoreCreateMutex();
+  xMutexLeit     = xSemaphoreCreateMutex();
+  if (p_ui16_burstCP == NULL || xMutexSerial == NULL || xMutexCfg == NULL ||
+      xMutexADC == NULL || xMutexLeit == NULL) {
+    Serial.println(F("ERRO: sem memoria (malloc/mutex). Parado."));
+    pinMode(ipinLED, OUTPUT);
+    for (;;) { digitalWrite(ipinLED, !digitalRead(ipinLED)); delay(100); }  // pisca rapido
+  }
+
+  configurarADC();
+  Serial.println(carregarCfgEeprom());               // antes das tasks (ja forca BLQ)
+
+  memset(&st_leit, 0, sizeof(st_leit));
+  st_leit.c_estadoCP = 'F';                          // ate o 1o burst do CP: falha
+  medirRefs();                                       // escala do ADC antes das tasks
+
+  BaseType_t x_ok = pdPASS;
+  x_ok &= xTaskCreate(TaskCP,       "CP",       STACK_CP,       NULL, 3, &xTaskCP);
+  x_ok &= xTaskCreate(TaskBlink,    "Blink",    STACK_BLINK,    NULL, 2, &xTaskBlink);
+  x_ok &= xTaskCreate(TaskRefs,     "Refs",     STACK_REFS,     NULL, 2, &xTaskRefs);
+  x_ok &= xTaskCreate(TaskDisplay,  "Display",  STACK_DISPLAY,  NULL, 1, &xTaskDisplay);
+  x_ok &= xTaskCreate(TaskSerial,   "Serial",   STACK_SERIAL,   NULL, 1, &xTaskSerial);
+  if (x_ok != pdPASS) Serial.println(F("ERRO: sem memoria para criar as tasks"));
+  Serial.print(F("RAM livre acima do heap: ")); Serial.println(ramLivre());
+}
+
+void loop() {
+  // vazio: quem trabalha sao as tasks
+}
+
+// ============================== TASKS ========================================
+void TaskBlink(void *pvParameters) {
+  (void) pvParameters;
+  pinMode(ipinLED, OUTPUT);
+  TickType_t tk_ultimo = xTaskGetTickCount();
+  for (;;) {
+    digitalWrite(ipinLED, !digitalRead(ipinLED));
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(500));
+  }
+}
+
+void TaskDisplay(void *pvParameters) {
+  (void) pvParameters;
+  iniciarDisplay();
+  iniciarBotoes();
+  escreverLinhas("EVSE Modo 3", "iniciando...");
+  vTaskDelay(pdMS_TO_TICKS(1000));
+  lcd.clear();
+
+  TickType_t tk_ultimo = xTaskGetTickCount();
+  for (;;) {
+    lerBotoes();
+    st_med_t st_m = lerMed();
+    st_cfg_t st_c = lerCfg();
+
+    if (st_m.c_estadoCP == 'A' && st_c.b_liberado) {   // carro saiu -> BLQ (CONFIRMAR regra)
+      st_c.b_liberado = false;
+      mudarCfg(st_c);
+    }
+
+    if (st_m.c_estadoCP == 'E' || st_m.c_estadoCP == 'F') {
+      telaFalha(st_m);                                  // falha tem prioridade
+    } else {
+      switch (ui8_telaAtual) {
+        case 1: telaPrincipal(st_c, st_m); break;
+        case 2: telaMedicoes(st_m);        break;
+        case 3: telaAjuste(st_c);          break;
+      }
+    }
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(100));    // 10x por segundo
+  }
+}
+
+void TaskCP(void *pvParameters) {
+  (void) pvParameters;
+  TickType_t tk_ultimo = xTaskGetTickCount();
+  for (;;) {
+    medirCP();
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(50));     // 20x por segundo
+  }
+}
+
+void TaskRefs(void *pvParameters) {
+  (void) pvParameters;
+  TickType_t tk_ultimo = xTaskGetTickCount();
+  for (;;) {
+    medirRefs();
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(250));    // 4x por segundo
+  }
+}
+
+// Aula 6: parser nao bloqueante (le o que chegou, executa no Enter ou apos 1 s parado)
+void TaskSerial(void *pvParameters) {
+  (void) pvParameters;
+  static char sz_linha[24];
+  uint8_t ui8_tam = 0;
+  TickType_t tk_relatorio  = xTaskGetTickCount();
+  TickType_t tk_ultimoChar = tk_relatorio - TK_PAUSA_RELATORIO;   // comeca sem pausa
+  for (;;) {
+    if ((TickType_t)(xTaskGetTickCount() - tk_relatorio) >= pdMS_TO_TICKS(1000)) {
+      tk_relatorio += pdMS_TO_TICKS(1000);
+      bool b_digitando = (TickType_t)(xTaskGetTickCount() - tk_ultimoChar) < TK_PAUSA_RELATORIO;
+      if (b_relatorioLigado && !b_digitando && serialPegar()) {              // relatorio 1x por segundo
+        imprimirLeituras();
+        serialSoltar();
+      }
+    }
+    while (Serial.available() > 0) {
+      char c = (char) Serial.read();
+      tk_ultimoChar = xTaskGetTickCount();
+      if (c == '\r' || c == '\n') {
+        if (ui8_tam > 0) {
+          sz_linha[ui8_tam] = '\0';
+          executarComando(sz_linha);
+          ui8_tam = 0;
+        }
+      } else if (ui8_tam < sizeof(sz_linha) - 1) {
+        sz_linha[ui8_tam++] = (char) tolower(c);
+      }
+    }
+    // terminal sem Enter (SimulIDE, Monitor Serial em "No line ending"):
+    // 1 s sem chegar nada = fim do comando
+    if (ui8_tam > 0 && (TickType_t)(xTaskGetTickCount() - tk_ultimoChar) >= TK_FIM_COMANDO) {
+      sz_linha[ui8_tam] = '\0';
+      executarComando(sz_linha);
+      ui8_tam = 0;
+    }
+    vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}
