@@ -95,6 +95,38 @@ Nos itens 8 e 10, medir no **contato** do relé, não só no D2: o relé tem o p
 
 **Ordem sugerida:** 2 → 3 → 4 → subida e descida no U11.1 → 1 → duty → tempos.
 
+## Como medir: onde pôr as pontas
+
+**Regra geral:** a ponta preta vai sempre no GND/PE e a vermelha no ponto a medir. O CP e o PP são medidos cada um contra o PE. **Nunca medir do PP para o CP**: a norma não tem valor para isso.
+
+### Tensão e sinal (placa ligada, 220 V desligado)
+
+| O que medir | Preta (garra) | Vermelha (ponta) | Aparelho |
+|---|---|---|---|
+| Sinal do CP, níveis e duty | GND/PE | CP | osciloscópio, DC, 10X |
+| **Subida e descida** | GND | lado do R10 ligado ao **U11** (pino 1), não o do CP | osciloscópio, 10 µs/div ou menos |
+| PWM do Arduino | GND | D11 | osciloscópio |
+| Polaridade do D11 | GND (as duas garras) | canal 1 no D11, canal 2 na saída do U11 | osciloscópio |
+| Alimentação do U11 | GND | pino 8 (~ +13,4 V) e pino 4 (~ −13,4 V) | multímetro, V DC |
+| PP (cabo) | GND/PE | PP ou A6 | multímetro, V DC |
+| Referências A7, A8 e A9 | GND | o próprio pino | multímetro, V DC |
+| Comando do relé | GND | D2 | multímetro, V DC |
+
+### Resistência e continuidade (tudo desligado)
+
+| O que medir | Uma ponta | Outra ponta | Esperado |
+|---|---|---|---|
+| Resistor do cabo, fora da placa | PP | PE | 1500 Ω = 13 A · 680 Ω = 20 A · 220 Ω = 32 A · 100 Ω = 63 A |
+| R10 | um lado dele | outro lado | 970 a 1030 Ω |
+| GND ligado ao PE | GND | PE | ~0 Ω |
+| Contato do relé desligado | entrada da fase | saída da fase | aberto (repetir no neutro) |
+
+### Cuidados
+
+- **Com PWM, o multímetro não serve para o CP:** ele mostra a média. Com 13 A e sem carro, daria cerca de −6,8 V. Usar o osciloscópio.
+- **Conferir primeiro se o GND e o PE estão ligados.** Pelo esquemático estão (R22/R25 de 0 Ω); **CONFIRMAR** na placa.
+- **Nunca pôr a garra do osciloscópio** no CP, na fase ou no neutro, só no GND/PE.
+
 ## Medição de 2026-12-04 (leitura a olho nas fotos, 250 µs/div)
 
 | Item | Medido | Limite | Resultado |
