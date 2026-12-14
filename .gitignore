@@ -62,3 +62,11 @@ docs/*.zip
 build/
 # Ferramentas binárias locais (ex.: DevSandbox.UI.exe — baixar da Release)
 ferramentas/
+
+# Material de terceiros (normas, artigos, livros): nunca versionar
+docs/Carregador BYD - Algumas Normas e Artigos/
+*.zip
+*.rar
+*.7z
+# Rascunho local
+Untitled-1.txt
