@@ -2,7 +2,7 @@
 // EVSE Modo 3 - Arduino Mega 2560 + FreeRTOS
 // =============================================================================
 // TASKS
-//   TaskCP       (prio 3)  burst do CP (A5) + estado A..F + PWM do CP (D11), a cada 50 ms (seguranca)
+//   TaskCP       (prio 3)  burst do CP (A5) + estado A..F + PWM do CP (D11), a cada 40 ms (seguranca)
 //   TaskBlink    (prio 2)  LED da placa (pino 13) a cada 500 ms
 //   TaskRefs     (prio 2)  TL431 (A9), +2V5BUFF (A7/A8), PP (A6), +14V (A3), 250 ms
 //   TaskDisplay  (prio 1)  LCD 16x2 + botoes KEY1..KEY3, 10x/s
@@ -44,7 +44,7 @@
 //   LIB/BLQ so controla o rele (D2, ainda nao implementado): BLQ = rele OFF
 //   Volta sozinho para BLQ em A, E, F ou sem cabo; KEY3/lib so liberam com cabo e CP em B/C/D
 //
-// RELE (D2): fecha so em C + LIB + cabo >= 6 A (D nao fecha: sem ventilacao); abre em <= 50 ms
+// RELE (D2): fecha so em C + LIB + cabo >= 6 A (D nao fecha: sem ventilacao); abre em <= ~83 ms (estado confirmado em 2 bursts)
 // AINDA NAO FAZ: nada da rede -> tensao (A0) e correntes RMS dos TCs (A1/A2).
 // =============================================================================
 
@@ -115,6 +115,8 @@ const uint8_t    UI8_FOLGA_TX    = 48; // espaco minimo no buffer TX (64) antes 
 
 const uint8_t  NUM_AMOSTRAS_DC   = 16;     // media das leituras DC
 const uint8_t  TAM_BURST_CP      = 64;     // amostras do CP (~2 ms com ADC a 500 kHz)
+const uint8_t  NUM_DESCARTE_CP   = 2;      // ignora as 2 maiores e as 2 menores amostras (ruido)
+const uint8_t  NUM_CONFIRMA_CP   = 2;      // estado novo so vale depois de 2 bursts iguais
 
 // ============================== LISTAS (tabelas) =============================
 // Estados do CP pela tensao do patamar alto (IEC 61851-1, +-1 V)
@@ -510,6 +512,10 @@ uint16_t dutyPorCorrente(uint8_t ui8_a) {
 
 // sem cabo: 0 (sem PWM) | ALT: corrente do cabo | FIX: o limite fixo (escolha do usuario)
 uint8_t correnteDe(const st_cfg_t &st_c, uint8_t ui8_cabo) {
+  // if (st_c.b_modoFixo)
+  // {
+  //   return st_c.ui8_limiteFixo;
+  // }
   if (ui8_cabo < LIMITE_MIN) return 0;
   if (!st_c.b_modoFixo) return ui8_cabo;
   return st_c.ui8_limiteFixo;
@@ -534,7 +540,19 @@ bool decidirRele(char c_est, const st_cfg_t &st_c, uint8_t ui8_corrente) {
          (c_est == 'C' || (c_est == 'D' && B_D_VENTILACAO_OK));
 }
 
+// insertion sort: 64 amostras -> no maximo ~2000 trocas (~1 ms), fora do vTaskSuspendAll
+void ordenar(uint16_t *p_ui16_v, uint8_t ui8_n) {
+  for (uint8_t i = 1; i < ui8_n; i++) {
+    uint16_t ui16_x = p_ui16_v[i];
+    int8_t   j      = i - 1;
+    while (j >= 0 && p_ui16_v[j] > ui16_x) { p_ui16_v[j + 1] = p_ui16_v[j]; j--; }
+    p_ui16_v[j + 1] = ui16_x;
+  }
+}
+
 // Aula 9: burst sem preempcao (vTaskSuspendAll) -> 64 amostras seguidas (~2 ms = 2 periodos)
+// Ruido: descarta as NUM_DESCARTE_CP maiores/menores amostras e so aceita um estado
+// novo depois de NUM_CONFIRMA_CP bursts iguais (2 x 40 ms -> <= ~83 ms, norma: 100 ms)
 void medirCP() {
   st_leituras_t st_r = lerLeituras();                // escala e zero vindos da TaskRefs
   if (st_r.f_voltsPorPasso <= 0) return;             // TaskRefs ainda nao mediu
@@ -550,20 +568,26 @@ void medirCP() {
   soltar(xMutexADC);
   if (!b_ok) return;                                 // conversao falhou: mantem a anterior
 
-  uint16_t ui16_max = 0, ui16_min = 1023;
-  for (uint8_t i = 0; i < TAM_BURST_CP; i++) {
-    if (p_ui16_burstCP[i] > ui16_max) ui16_max = p_ui16_burstCP[i];
-    if (p_ui16_burstCP[i] < ui16_min) ui16_min = p_ui16_burstCP[i];
-  }
+  ordenar(p_ui16_burstCP, TAM_BURST_CP);
+  uint16_t ui16_max = p_ui16_burstCP[TAM_BURST_CP - 1 - NUM_DESCARTE_CP];   // 3a maior
+  uint16_t ui16_min = p_ui16_burstCP[NUM_DESCARTE_CP];                      // 3a menor
   float f_alto  = (paraVolts(ui16_max, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
   float f_baixo = (paraVolts(ui16_min, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
-  char  c_est   = decidirEstado(f_alto, f_baixo);
+
+  // debounce: o estado lido precisa se repetir NUM_CONFIRMA_CP vezes seguidas
+  static char    c_est      = 'F';              // estado confirmado (comeca em falha)
+  static char    c_cand     = 'F';              // candidato
+  static uint8_t ui8_iguais = 0;
+  char c_lido = decidirEstado(f_alto, f_baixo);
+  if (c_lido != c_cand) { c_cand = c_lido; ui8_iguais = 0; }
+  if (ui8_iguais < 255) ui8_iguais++;
+  if (ui8_iguais >= NUM_CONFIRMA_CP) c_est = c_cand;
 
   st_cfg_t st_c      = lerCfg();
   uint8_t  ui8_i     = correnteDe(st_c, st_r.ui8_cabo);
   uint16_t ui16_duty = decidirDuty(c_est, ui8_i);
   bool     b_rele    = decidirRele(c_est, st_c, ui8_i);
-  aplicarRele(b_rele);                               // abre ja (<= 50 ms, norma: 100 ms)
+  aplicarRele(b_rele);                               // abre ja (<= ~83 ms, norma: 100 ms)
   static bool b_releAntes = false;
   if (b_releAntes && !b_rele && st_c.b_liberado) {   // rele desligou (qualquer motivo) -> BLQ
     st_c.b_liberado = false;
@@ -884,7 +908,7 @@ void TaskCP(void *pvParameters) {
   TickType_t tk_ultimo = xTaskGetTickCount();
   for (;;) {
     medirCP();
-    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(50));     // 20x por segundo
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(40));     // 25x por segundo (debounce de 2 -> <= ~83 ms)
   }
 }
 
