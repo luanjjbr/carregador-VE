@@ -44,7 +44,7 @@
 //   LIB/BLQ so controla o rele (D2, ainda nao implementado): BLQ = rele OFF
 //   Volta sozinho para BLQ em A, E, F ou sem cabo; KEY3/lib so liberam com cabo e CP em B/C/D
 //
-// RELE (D2): fecha so em C + LIB + cabo >= 6 A (D nao fecha: sem ventilacao); abre em <= ~83 ms (estado confirmado em 2 bursts)
+// RELE (D2): fecha so em C + LIB + cabo >= 6 A (D nao fecha: sem ventilacao); abre em <= ~69 ms (estado confirmado em 2 bursts)
 // AINDA NAO FAZ: nada da rede -> tensao (A0) e correntes RMS dos TCs (A1/A2).
 // =============================================================================
 
@@ -114,8 +114,8 @@ const TickType_t TK_PAUSA_RELATORIO = pdMS_TO_TICKS(5000);  // chegou tecla: rel
 const uint8_t    UI8_FOLGA_TX    = 48; // espaco minimo no buffer TX (64) antes de cada linha
 
 const uint8_t  NUM_AMOSTRAS_DC   = 16;     // media das leituras DC
-const uint8_t  TAM_BURST_CP      = 64;     // amostras do CP (~2 ms com ADC a 500 kHz)
-const uint8_t  NUM_DESCARTE_CP   = 2;      // ignora as 2 maiores e as 2 menores amostras (ruido)
+const uint8_t  TAM_BURST_CP      = 128;    // amostras do CP (~3,6 ms com ADC a 500 kHz: borda lenta + 7 A)
+const uint8_t  NUM_DESCARTE_CP   = 3;      // ignora as 3 maiores e as 3 menores amostras (ruido)
 const uint8_t  NUM_CONFIRMA_CP   = 2;      // estado novo so vale depois de 2 bursts iguais
 
 // ============================== LISTAS (tabelas) =============================
@@ -540,19 +540,34 @@ bool decidirRele(char c_est, const st_cfg_t &st_c, uint8_t ui8_corrente) {
          (c_est == 'C' || (c_est == 'D' && B_D_VENTILACAO_OK));
 }
 
-// insertion sort: 64 amostras -> no maximo ~2000 trocas (~1 ms), fora do vTaskSuspendAll
-void ordenar(uint16_t *p_ui16_v, uint8_t ui8_n) {
-  for (uint8_t i = 1; i < ui8_n; i++) {
+// guarda as (NUM_DESCARTE_CP + 1) maiores e menores amostras numa passada (sem ordenar tudo)
+// devolve a (NUM_DESCARTE_CP + 1)-esima maior e menor: as NUM_DESCARTE_CP de cada ponta = ruido
+void extremosSemRuido(const uint16_t *p_ui16_v, uint8_t ui8_n,
+                      uint16_t &ui16_alto, uint16_t &ui16_baixo) {
+  const uint8_t K = NUM_DESCARTE_CP + 1;
+  uint16_t a_ui16_max[K], a_ui16_min[K];          // max: decrescente | min: crescente
+  for (uint8_t k = 0; k < K; k++) { a_ui16_max[k] = 0; a_ui16_min[k] = 1023; }
+  for (uint8_t i = 0; i < ui8_n; i++) {
     uint16_t ui16_x = p_ui16_v[i];
-    int8_t   j      = i - 1;
-    while (j >= 0 && p_ui16_v[j] > ui16_x) { p_ui16_v[j + 1] = p_ui16_v[j]; j--; }
-    p_ui16_v[j + 1] = ui16_x;
+    if (ui16_x > a_ui16_max[K - 1]) {              // entra entre as K maiores
+      int8_t j = K - 1;
+      while (j > 0 && a_ui16_max[j - 1] < ui16_x) { a_ui16_max[j] = a_ui16_max[j - 1]; j--; }
+      a_ui16_max[j] = ui16_x;
+    }
+    if (ui16_x < a_ui16_min[K - 1]) {              // entra entre as K menores
+      int8_t j = K - 1;
+      while (j > 0 && a_ui16_min[j - 1] > ui16_x) { a_ui16_min[j] = a_ui16_min[j - 1]; j--; }
+      a_ui16_min[j] = ui16_x;
+    }
   }
+  ui16_alto  = a_ui16_max[K - 1];
+  ui16_baixo = a_ui16_min[K - 1];
 }
 
-// Aula 9: burst sem preempcao (vTaskSuspendAll) -> 64 amostras seguidas (~2 ms = 2 periodos)
+// Aula 9: burst sem preempcao (vTaskSuspendAll) -> 128 amostras seguidas (~3,6 ms = 3,6 periodos)
 // Ruido: descarta as NUM_DESCARTE_CP maiores/menores amostras e so aceita um estado
-// novo depois de NUM_CONFIRMA_CP bursts iguais (2 x 40 ms -> <= ~83 ms, norma: 100 ms)
+// novo depois de NUM_CONFIRMA_CP bursts iguais. Tick do FreeRTOS (WDT) ~16 ms: "40 ms" = 2 ticks
+// ~32 ms -> rele abre em <= ~69 ms (norma: 100 ms)
 void medirCP() {
   st_leituras_t st_r = lerLeituras();                // escala e zero vindos da TaskRefs
   if (st_r.f_voltsPorPasso <= 0) return;             // TaskRefs ainda nao mediu
@@ -568,9 +583,8 @@ void medirCP() {
   soltar(xMutexADC);
   if (!b_ok) return;                                 // conversao falhou: mantem a anterior
 
-  ordenar(p_ui16_burstCP, TAM_BURST_CP);
-  uint16_t ui16_max = p_ui16_burstCP[TAM_BURST_CP - 1 - NUM_DESCARTE_CP];   // 3a maior
-  uint16_t ui16_min = p_ui16_burstCP[NUM_DESCARTE_CP];                      // 3a menor
+  uint16_t ui16_max, ui16_min;                       // 4a maior e 4a menor (3 de cada ponta = ruido)
+  extremosSemRuido(p_ui16_burstCP, TAM_BURST_CP, ui16_max, ui16_min);
   float f_alto  = (paraVolts(ui16_max, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
   float f_baixo = (paraVolts(ui16_min, st_r.f_voltsPorPasso) - st_r.f_2v5buff) / F_GANHO_CP;
 
@@ -587,7 +601,7 @@ void medirCP() {
   uint8_t  ui8_i     = correnteDe(st_c, st_r.ui8_cabo);
   uint16_t ui16_duty = decidirDuty(c_est, ui8_i);
   bool     b_rele    = decidirRele(c_est, st_c, ui8_i);
-  aplicarRele(b_rele);                               // abre ja (<= ~83 ms, norma: 100 ms)
+  aplicarRele(b_rele);                               // abre ja (<= ~69 ms, norma: 100 ms)
   static bool b_releAntes = false;
   if (b_releAntes && !b_rele && st_c.b_liberado) {   // rele desligou (qualquer motivo) -> BLQ
     st_c.b_liberado = false;
@@ -908,7 +922,7 @@ void TaskCP(void *pvParameters) {
   TickType_t tk_ultimo = xTaskGetTickCount();
   for (;;) {
     medirCP();
-    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(40));     // 25x por segundo (debounce de 2 -> <= ~83 ms)
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(40));     // 2 ticks do WDT (~16 ms) = ~32 ms (debounce de 2 -> <= ~69 ms)
   }
 }
 

@@ -85,7 +85,7 @@
 12. Abre tudo → `A`, BLQ, `100%`.
 
 ## T7 — Relé D2 (fase + neutro)
-Regra: fecha só em **C + LIB + cabo ≥ 6 A**. D não fecha (sem ventilação, `B_D_VENTILACAO_OK = false`). Abre em ≤ ~83 ms (estado confirmado em 2 bursts de 40 ms; norma: 100 ms).
+Regra: fecha só em **C + LIB + cabo ≥ 6 A**. D não fecha (sem ventilação, `B_D_VENTILACAO_OK = false`). Abre em ≤ ~69 ms (estado confirmado em 2 bursts; período real ~32 ms pelo tick de ~16 ms do FreeRTOS; norma: 100 ms).
 Polaridade: `B_RELE_ATIVO_ALTO = true` (D2 HIGH = bobina ligada); se for invertido, mudar só essa constante.
 
 | # | Situação | Comando | Relatório | Tela 1 | Simulado |
