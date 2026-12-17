@@ -5,6 +5,7 @@
 //   TaskCP       (prio 3)  burst do CP (A5) + estado A..F + PWM do CP (D11), a cada 40 ms (seguranca)
 //   TaskBlink    (prio 2)  LED da placa (pino 13) a cada 500 ms
 //   TaskRefs     (prio 2)  TL431 (A9), +2V5BUFF (A7/A8), PP (A6), +14V (A3), 250 ms
+//   TaskRede     (prio 2)  tensao (A0) e corrente (A1) da rede em RMS, 1x/s, sempre logo depois da leitura do CP
 //   TaskDisplay  (prio 1)  LCD 16x2 + botoes KEY1..KEY3, 10x/s
 //   TaskSerial   (prio 1)  comandos (Aula 6) + relatorio de medicoes 1x/s ("med" liga/desliga; pausa 5 s ao digitar)
 //   Pilhas (bytes) com folga: ver STACK_xxx e o comando "stack"
@@ -218,6 +219,58 @@ void TaskRefs(void *pvParameters);
 void TaskDisplay(void *pvParameters);
 void TaskSerial(void *pvParameters);
 
+TaskHandle_t xTaskRede = NULL;
+const uint16_t STACK_REDE = 448;
+const uint8_t TELA_CAL_V = 4, TELA_CAL_A = 5, NUM_TELAS = 5;
+void TaskRede(void *pvParameters);
+
+// >>>>>>>>>> BLOCO 1 (vai para a main): constantes, structs e variaveis
+// volts RMS no pino x fator de projeto = valor da rede; o ajuste dos botoes corrige o resto
+const uint8_t ipinA_VREDE = A0;                // 2,5 V + VtrAC x 5/70 (VtrAC = meio enrolamento, 15 V)
+const uint8_t ipinA_IFASE = A1;                // 2,5 V + I x 448,9 / 1000 (TC1)
+const float F_FATOR_V = 14.0 * 220.0 / 15.0;   // divisor x trafo 220 V / 15+15 V (CONFIRMAR na etiqueta)
+const float F_FATOR_A = 1000.0 / 448.9;        // TC 1000:1 e R36 // trimpot = 448,9 ohms (CONFIRMAR)
+const float F_REDE_MINIMA     = 20.0;          // V: abaixo disso e ruido = sem rede
+const float F_CORRENTE_MINIMA = 0.05;          // A: abaixo disso e ruido = 0
+
+const uint8_t  NUM_AMOSTRAS_CICLO = 64;        // uma a cada ~260 us
+const uint8_t  NUM_CICLOS_REDE    = 10;        // ciclos validos por medida
+const uint8_t  NUM_TENTATIVAS_REDE = 15;       // ciclo interrompido e descartado e refeito
+const uint16_t UI16_CICLO_60HZ    = 4167;      // 16,67 ms em contagens do Timer4 (4 us)
+const uint16_t UI16_ATRASO_MAX    = 75;        // 300 us: mais atrasada que isso, outra task entrou no meio
+const uint16_t ADC_SAT_MIN = 3, ADC_SAT_MAX = 1020;   // encostou no limite do ADC = onda cortada
+
+const float   F_PASSO_TOQUE   = 1.001;         // 0,1% por toque
+const float   F_PASSO_SEGURAR = 1.01;          // 1% a cada 100 ms segurando
+const uint8_t NUM_VOLTAS_SEGURAR = 6;          // ~0,6 s ate comecar a andar rapido
+const uint8_t NUM_VOLTAS_PADRAO  = 10;         // ~1 s com os dois botoes = volta para 1.000
+const uint8_t NUM_VOLTAS_SALVO   = 10;         // ~1 s mostrando "Ajuste salvo"
+
+typedef enum { MED_FALHOU, MED_OK, MED_ZERO, MED_SATUROU } en_med_t;
+
+typedef struct {
+  en_med_t en_status;
+  float    f_bruto;         // valor SEM o ajuste (so com o fator de projeto)
+} st_medida_t;
+
+typedef struct {
+  float f_ajusteV;          // valor mostrado = bruto x ajuste
+  float f_ajusteA;
+} st_ajuste_t;
+
+const float F_AJUSTE_V_MIN = 0.5, F_AJUSTE_V_MAX = 2.0;
+const float F_AJUSTE_A_MIN = 0.1, F_AJUSTE_A_MAX = 10.0;   // largo: a relacao do TC nao foi confirmada
+
+st_medida_t st_vRede = { MED_FALHOU, 0 };      // xMutexLeit
+st_medida_t st_iFase = { MED_FALHOU, 0 };      // xMutexLeit
+st_ajuste_t st_ajuste = { 1.0, 1.0 };          // xMutexCfg
+bool    b_ajusteNaoSalvo = false;              // so a TaskDisplay usa
+uint8_t ui8_voltasSalvo  = 0;                  // so a TaskDisplay usa
+
+const int END_AJUSTE     = 64;                 // EEPROM: longe da st_cfg (endereco 0)
+const int END_AJUSTE_CRC = END_AJUSTE + sizeof(st_ajuste_t);
+// <<<<<<<<<< fim do BLOCO 1
+
 // mutex so depois que o escalonador comecou (no setup roda direto, sozinho)
 bool rtosRodando() {
   return xTaskGetSchedulerState() == taskSCHEDULER_RUNNING;
@@ -357,11 +410,14 @@ st_leituras_t lerLeituras() {
 // resumo em inteiros para o display
 st_med_t lerMed() {
   st_leituras_t st_l = lerLeituras();
+  st_medida_t st_v = { MED_FALHOU, 0 }, st_a = { MED_FALHOU, 0 };
+  lerRede(st_v, st_a);
+  st_ajuste_t st_aj = lerAjuste();
   st_med_t st_m;
   st_m.c_estadoCP       = st_l.c_estadoCP;
   st_m.ui8_correnteCabo = st_l.ui8_cabo;
-  st_m.i_tensaoRede     = 0;                        // A0 ainda nao medido
-  st_m.i_correnteMed    = (int) round(st_l.f_iFase);
+  st_m.i_tensaoRede     = (int) round(valorCalibrado(st_v, st_aj.f_ajusteV));
+  st_m.i_correnteMed    = (int) round(valorCalibrado(st_a, st_aj.f_ajusteA));
   st_m.i_tensaoCP       = (int) round(st_l.f_cpAlto);
   st_m.i_fugaMa         = (int) round(st_l.f_iFugaMa);
   st_m.i_fonte14V       = (int) round(st_l.f_fonte14V);
@@ -671,6 +727,7 @@ void iniciarDisplay() {
   pinMode(ipin15,  OUTPUT); digitalWrite(ipin15,  LOW);  // pino 15 do LCD (igual Aula 8)
   pinMode(ipin16,  OUTPUT); digitalWrite(ipin16,  HIGH); // pino 16 do LCD (igual Aula 8)
   analogWrite(ipinV0, 64);                               // contraste (0 a 255)
+  vTaskDelay(1000 / portTICK_PERIOD_MS);
   lcd.begin(16, 2);
 }
 
@@ -729,6 +786,197 @@ bool cliqueKEY(int i_pino, bool &b_anterior) {
   return b_clique;
 }
 
+// comeca logo depois da leitura do CP (a TaskCP avisa)
+void esperarVezADC() {
+  ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(100));
+}
+
+float voltsPorPassoAtual() {
+  return lerLeituras().f_voltsPorPasso;
+}
+
+// >>>>>>>>>> BLOCO 2 (vai para a main): medida, ajuste, telas de calibracao e TaskRede
+// ---- medida ----
+// Timer4 livre (D6, D7 e D8 sem PWM) so como relogio: 16 MHz / 64 = 4 us por contagem
+void configurarRelogioRede() {
+  TCCR4A = 0;                                  // modo normal, pinos soltos
+  TCCR4B = _BV(CS41) | _BV(CS40);              // prescaler 64
+}
+
+// Um ciclo inteiro de 60 Hz. Solta o xMutexADC entre as amostras: o CP nunca espera mais que uma leitura.
+// f_var = variancia em passos^2 (a media do proprio ciclo e o zero da onda).
+// false = amostra atrasada (outra task entrou no meio) ou ADC falhou: ciclo descartado
+bool medirCicloRede(uint8_t ipin, float &f_var, bool &b_saturou) {
+  uint32_t ul_soma = 0, ul_soma2 = 0;
+  uint16_t ui16_ini = TCNT4;
+  for (uint8_t i = 0; i < NUM_AMOSTRAS_CICLO; i++) {
+    uint16_t ui16_alvo = (uint32_t) i * UI16_CICLO_60HZ / NUM_AMOSTRAS_CICLO;
+    while ((uint16_t)(TCNT4 - ui16_ini) < ui16_alvo) { }
+    if (!pegar(xMutexADC)) return false;
+    bool b_atrasou = (uint16_t)(TCNT4 - ui16_ini) > ui16_alvo + UI16_ATRASO_MAX;
+    uint16_t ui16_v = b_atrasou ? ADC_ERRO : adcLer(ipin);
+    soltar(xMutexADC);
+    if (ui16_v == ADC_ERRO) return false;
+    if (ui16_v <= ADC_SAT_MIN || ui16_v >= ADC_SAT_MAX) b_saturou = true;
+    ul_soma  += ui16_v;
+    ul_soma2 += (uint32_t) ui16_v * ui16_v;
+  }
+  float f_media = (float) ul_soma / NUM_AMOSTRAS_CICLO;
+  f_var = (float) ul_soma2 / NUM_AMOSTRAS_CICLO - f_media * f_media;
+  return true;
+}
+
+st_medida_t medirRms(uint8_t ipin, float f_fator, float f_minimo) {
+  st_medida_t st_m = { MED_FALHOU, 0 };
+  float f_soma = 0, f_var;
+  bool b_saturou = false;
+  uint8_t ui8_ok = 0;
+  for (uint8_t i = 0; i < NUM_TENTATIVAS_REDE && ui8_ok < NUM_CICLOS_REDE; i++) {
+    esperarVezADC();
+    if (medirCicloRede(ipin, f_var, b_saturou)) { f_soma += f_var; ui8_ok++; }
+  }
+  if (ui8_ok == 0) return st_m;
+  st_m.f_bruto = sqrt(f_soma / ui8_ok) * voltsPorPassoAtual() * f_fator;
+  if (b_saturou)                    st_m.en_status = MED_SATUROU;
+  else if (st_m.f_bruto < f_minimo) st_m.en_status = MED_ZERO;
+  else                              st_m.en_status = MED_OK;
+  return st_m;
+}
+
+// copia as duas medidas; false = nao conseguiu o mutex
+bool lerRede(st_medida_t &st_v, st_medida_t &st_a) {
+  if (!pegar(xMutexLeit)) return false;
+  st_v = st_vRede; st_a = st_iFase;
+  soltar(xMutexLeit);
+  return true;
+}
+
+// ---- ajuste + EEPROM ----
+st_ajuste_t lerAjuste() {
+  st_ajuste_t st_aj = { 1.0, 1.0 };
+  if (pegar(xMutexCfg)) { st_aj = st_ajuste; soltar(xMutexCfg); }
+  return st_aj;
+}
+
+// valor final: 0 se nao ha medida valida
+float valorCalibrado(const st_medida_t &st_m, float f_ajuste) {
+  return st_m.en_status == MED_OK || st_m.en_status == MED_SATUROU ? st_m.f_bruto * f_ajuste : 0.0;
+}
+
+// um byte por vez: cada gravacao leva ~3,4 ms e o mutex nao fica preso pela struct inteira
+bool gravarBytes(int i_end, const uint8_t *p_dados, size_t n) {
+  for (size_t i = 0; i < n; i++) {
+    if (!pegar(xMutexCfg)) return false;
+    EEPROM.update(i_end + i, p_dados[i]);
+    soltar(xMutexCfg);
+  }
+  return true;
+}
+
+void salvarAjusteSeMudou() {
+  if (!b_ajusteNaoSalvo) return;
+  st_ajuste_t st_aj = lerAjuste();
+  uint16_t ui16_crc = crc16Modbus((const uint8_t *)&st_aj, sizeof(st_aj));
+  if (!gravarBytes(END_AJUSTE, (const uint8_t *)&st_aj, sizeof(st_aj))) return;
+  if (!gravarBytes(END_AJUSTE_CRC, (const uint8_t *)&ui16_crc, sizeof(ui16_crc))) return;
+  b_ajusteNaoSalvo = false;
+  ui8_voltasSalvo = NUM_VOLTAS_SALVO;
+}
+
+// no setup, antes das tasks. Vazia ou corrompida: fica em 1.000 e nao grava nada
+bool carregarAjuste() {
+  st_ajuste_t st_lido;
+  uint16_t ui16_crc;
+  EEPROM.get(END_AJUSTE, st_lido);
+  EEPROM.get(END_AJUSTE_CRC, ui16_crc);
+  if (crc16Modbus((const uint8_t *)&st_lido, sizeof(st_lido)) != ui16_crc) return false;
+  if (!(st_lido.f_ajusteV >= F_AJUSTE_V_MIN && st_lido.f_ajusteV <= F_AJUSTE_V_MAX)) return false;
+  if (!(st_lido.f_ajusteA >= F_AJUSTE_A_MIN && st_lido.f_ajusteA <= F_AJUSTE_A_MAX)) return false;
+  st_ajuste = st_lido;
+  return true;
+}
+
+void definirAjuste(bool b_tensao, float f_novo) {
+  f_novo = b_tensao ? constrain(f_novo, F_AJUSTE_V_MIN, F_AJUSTE_V_MAX)
+                    : constrain(f_novo, F_AJUSTE_A_MIN, F_AJUSTE_A_MAX);
+  if (!pegar(xMutexCfg)) return;
+  float &f_aj = b_tensao ? st_ajuste.f_ajusteV : st_ajuste.f_ajusteA;
+  if (f_aj != f_novo) { f_aj = f_novo; b_ajusteNaoSalvo = true; }
+  soltar(xMutexCfg);
+}
+
+// ---- botoes e telas de calibracao ----
+// chamar a cada volta da TaskDisplay enquanto a tela for de calibracao
+void botoesCalibracao(bool b_tensao) {
+  static bool b_travado = false;
+  static uint8_t ui8_voltas = 0;               // ha quantas voltas K2 ou K3 esta apertado
+  static uint8_t ui8_voltasDois = 0;           // idem, os dois juntos
+  bool b_k2 = apertado(ipinKEY2), b_k3 = apertado(ipinKEY3);
+
+  if (!b_k2 && !b_k3) { ui8_voltas = 0; ui8_voltasDois = 0; b_travado = false; return; }
+  if (b_k2 && b_k3) {                          // os dois por 1 s: volta para 1.000
+    b_travado = true;                          // so ajusta de novo depois de soltar os dois
+    if (ui8_voltasDois < 255) ui8_voltasDois++;
+    if (ui8_voltasDois == NUM_VOLTAS_PADRAO) definirAjuste(b_tensao, 1.0);
+    return;
+  }
+  if (b_travado) return;
+
+  st_medida_t st_v, st_a;
+  if (!lerRede(st_v, st_a)) return;
+  if ((b_tensao ? st_v : st_a).en_status != MED_OK) return;   // sem sinal ou onda cortada: nao calibra
+
+  if (ui8_voltas < 255) ui8_voltas++;
+  bool b_rapido = ui8_voltas > NUM_VOLTAS_SEGURAR;
+  if (ui8_voltas != 1 && !b_rapido) return;
+  float f_passo = b_rapido ? F_PASSO_SEGURAR : F_PASSO_TOQUE;
+  st_ajuste_t st_aj = lerAjuste();
+  float f_atual = b_tensao ? st_aj.f_ajusteV : st_aj.f_ajusteA;
+  definirAjuste(b_tensao, b_k3 ? f_atual * f_passo : f_atual / f_passo);
+}
+
+// "Tensao   220.2 V" | "sem rede" | "SATUROU" | "falhou"
+void textoMedida(char *sz_saida, size_t n, const char *sz_nome, const st_medida_t &st_m,
+                 float f_ajuste, uint8_t ui8_casas, char c_unidade) {
+  char sz_num[12];
+  if (st_m.en_status == MED_SATUROU)                          strcpy(sz_num, " SATUROU");
+  else if (st_m.en_status == MED_FALHOU)                      strcpy(sz_num, "  falhou");
+  else if (st_m.en_status == MED_ZERO && c_unidade == 'V')    strcpy(sz_num, "sem rede");
+  else {
+    dtostrf(valorCalibrado(st_m, f_ajuste), 6, ui8_casas, sz_num);
+    snprintf(sz_saida, n, "%-8s%s %c", sz_nome, sz_num, c_unidade);
+    return;
+  }
+  snprintf(sz_saida, n, "%-8s%s", sz_nome, sz_num);
+}
+
+// "Cal V    220.2 V" / "K2- K3+ x1.000*"   (* = falta salvar; salva ao sair com KEY1)
+void telaCalibracao(bool b_tensao) {
+  st_medida_t st_v, st_a;
+  if (!lerRede(st_v, st_a)) return;
+  st_ajuste_t st_aj = lerAjuste();
+  char sz_l1[20], sz_l2[24], sz_num[10];
+  if (b_tensao) textoMedida(sz_l1, sizeof(sz_l1), "Cal V", st_v, st_aj.f_ajusteV, 1, 'V');
+  else          textoMedida(sz_l1, sizeof(sz_l1), "Cal A", st_a, st_aj.f_ajusteA, 2, 'A');
+  dtostrf(b_tensao ? st_aj.f_ajusteV : st_aj.f_ajusteA, 1, 3, sz_num);
+  snprintf(sz_l2, sizeof(sz_l2), "K2- K3+ x%s%s", sz_num, b_ajusteNaoSalvo ? "*" : "");
+  escreverLinhas(sz_l1, sz_l2);
+}
+
+// ---- task ----
+// prioridade 2, abaixo da TaskCP (3): tensao e corrente, 10 ciclos cada, 1x por segundo
+void TaskRede(void *pvParameters) {
+  (void) pvParameters;
+  TickType_t tk_ultimo = xTaskGetTickCount();
+  for (;;) {
+    st_medida_t st_v = medirRms(ipinA_VREDE, F_FATOR_V, F_REDE_MINIMA);
+    st_medida_t st_a = medirRms(ipinA_IFASE, F_FATOR_A, F_CORRENTE_MINIMA);
+    if (pegar(xMutexLeit)) { st_vRede = st_v; st_iFase = st_a; soltar(xMutexLeit); }
+    vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(1000));
+  }
+}
+// <<<<<<<<<< fim do BLOCO 2
+
 void lerBotoes() {
   static bool b_k1 = false, b_k2 = false, b_k3 = false;
   bool b_c1 = cliqueKEY(ipinKEY1, b_k1);
@@ -736,9 +984,11 @@ void lerBotoes() {
   bool b_c3 = cliqueKEY(ipinKEY3, b_k3);
 
   if (b_c1) {                                  // KEY1: troca de tela 1 -> 2 -> 3 -> 1
-    ui8_telaAtual = (ui8_telaAtual % 3) + 1;
+    salvarAjusteSeMudou();
+    ui8_telaAtual = (ui8_telaAtual % NUM_TELAS) + 1;
     lcd.clear();
   }
+  if (ui8_telaAtual >= TELA_CAL_V) { botoesCalibracao(ui8_telaAtual == TELA_CAL_V); return; }
   if (!b_c2 && !b_c3) return;
 
   st_cfg_t st_c = lerCfg();
@@ -854,6 +1104,8 @@ void setup() {
   }
 
   configurarADC();
+  configurarRelogioRede();
+  carregarAjuste();
   configurarPwmCP();                                 // D11 comeca em +12 V continuo
   pinMode(ipinRELE, OUTPUT); aplicarRele(false);     // rele aberto no boot
   Serial.println(carregarCfgEeprom());               // antes das tasks (ja forca BLQ)
@@ -869,6 +1121,7 @@ void setup() {
   x_ok &= xTaskCreate(TaskRefs,     "Refs",     STACK_REFS,     NULL, 2, &xTaskRefs);
   x_ok &= xTaskCreate(TaskDisplay,  "Display",  STACK_DISPLAY,  NULL, 1, &xTaskDisplay);
   x_ok &= xTaskCreate(TaskSerial,   "Serial",   STACK_SERIAL,   NULL, 1, &xTaskSerial);
+  x_ok &= xTaskCreate(TaskRede,     "Rede",     STACK_REDE,     NULL, 2, &xTaskRede);
   if (x_ok != pdPASS) Serial.println(F("ERRO: sem memoria para criar as tasks"));
   Serial.print(F("RAM livre acima do heap: ")); Serial.println(ramLivre());
 }
@@ -908,10 +1161,13 @@ void TaskDisplay(void *pvParameters) {
       mudarCfg(st_c);
     }
 
-    switch (ui8_telaAtual) {                            // E/F: mesma tela, so muda o estado
+    if (ui8_voltasSalvo > 0) { ui8_voltasSalvo--; escreverLinhas("Ajuste salvo", ""); }
+    else switch (ui8_telaAtual) {                            // E/F: mesma tela, so muda o estado
       case 1: telaPrincipal(st_c, st_m); break;
       case 2: telaMedicoes(st_m);        break;
       case 3: telaAjuste(st_c);          break;
+      case TELA_CAL_V: telaCalibracao(true);  break;
+      case TELA_CAL_A: telaCalibracao(false); break;
     }
     vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(100));    // 10x por segundo
   }
@@ -922,6 +1178,7 @@ void TaskCP(void *pvParameters) {
   TickType_t tk_ultimo = xTaskGetTickCount();
   for (;;) {
     medirCP();
+    if (xTaskRede != NULL) xTaskNotifyGive(xTaskRede);   // vez da rede usar o ADC
     vTaskDelayUntil(&tk_ultimo, pdMS_TO_TICKS(40));     // 2 ticks do WDT (~16 ms) = ~32 ms (debounce de 2 -> <= ~69 ms)
   }
 }
