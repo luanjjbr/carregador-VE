@@ -1,7 +1,7 @@
 <circuit version="2.0.0-" rev="260501" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="0" anicurr="0" ansi="0" width="3200" height="2400" >
 
 <item itemtype="Subcircuit" CircId="Mega-1" mainComp="false" Show_id="true" Show_Val="false" Pos="0,0" rotation="0" hflip="1" vflip="1" label="Mega EVSE (display + botoes)" idLabPos="7.31372,-53.0745" labelrot="0" valLabPos="-16,20" valLabRot="0">
-<mainCompProps MainCompId="mega2560-63" Package="1- mega2560_DIP" Frequency="16 MHz" ForceFreq="true" savePGM="false" Program="Firmware.ino.hex" Auto_Load="true" saveEepr="true" MainMcu="true" eeprom="8,0,0,240,2,0,0,0," SerialMon="0" />
+<mainCompProps MainCompId="mega2560-63" Package="1- mega2560_DIP" Frequency="16 MHz" ForceFreq="true" savePGM="false" Program="Firmware.ino.hex" Auto_Load="true" saveEepr="true" MainMcu="true" eeprom="13,0,0,224,3,0,0,0,0," SerialMon="0" />
 </item>
 
 <item itemtype="Tunnel" CircId="E-T-1" mainComp="false" Show_id="false" Show_Val="false" Pos="16,0" rotation="90" hflip="1" vflip="1" label="E-T-1" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D23" IsBus="false" />
@@ -214,7 +214,7 @@
 
 <item itemtype="Tunnel" CircId="PP-T" mainComp="false" Show_id="false" Show_Val="false" Pos="-492,740" rotation="0" hflip="1" vflip="1" label="PP-T" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="A6_PP" IsBus="false" />
 
-<item itemtype="Switch" CircId="PP-S0" mainComp="false" Show_id="true" Show_Val="false" Pos="-420,740" rotation="0" hflip="1" vflip="1" label="CABO 13 A" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" Checked="false" />
+<item itemtype="Switch" CircId="PP-S0" mainComp="false" Show_id="true" Show_Val="false" Pos="-420,740" rotation="0" hflip="1" vflip="1" label="CABO 13 A" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" Checked="true" />
 
 <item itemtype="Resistor" CircId="PP-R0" mainComp="false" Show_id="true" Show_Val="false" Pos="-356,740" rotation="0" hflip="1" vflip="1" label="Rc 1500" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Resistance="1500 Ω" />
 
