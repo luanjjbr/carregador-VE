@@ -90,7 +90,7 @@
 
 <item itemtype="Tunnel" CircId="E-T-79" mainComp="false" Show_id="false" Show_Val="false" Pos="-8,216" rotation="0" hflip="1" vflip="1" label="E-T-79" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="D11_PWM" IsBus="false" />
 
-<item itemtype="WaveGen" CircId="W-VGRID" mainComp="false" Show_id="true" Show_Val="false" Pos="352,-100" rotation="0" hflip="1" vflip="1" label="A0 rede (VGRID)" idLabPos="-21.2761,-42.8431" labelrot="0" valLabPos="-16,20" valLabRot="0" Out="true" Running="true" Wave_Type="Sine" Freq="60 Hz" Phase="0 _º" Steps="100" Duty="50 _%" Always_On="false" Bipolar="false" Floating="false" Semi_Ampli="2.5 V" Mid_Volt="2.5 V" />
+<item itemtype="WaveGen" CircId="W-VGRID" mainComp="false" Show_id="true" Show_Val="false" Pos="352,-100" rotation="0" hflip="1" vflip="1" label="A0 rede (VGRID)" idLabPos="-21.2761,-42.8431" labelrot="0" valLabPos="-16,20" valLabRot="0" Out="true" Running="true" Wave_Type="Sine" Freq="60 Hz" Phase="0 _º" Steps="100" Duty="50 _%" Always_On="false" Bipolar="false" Floating="false" Semi_Ampli="1.515 V" Mid_Volt="2.5 V" />
 
 <item itemtype="Tunnel" CircId="E-T-81" mainComp="false" Show_id="false" Show_Val="false" Pos="384,-100" rotation="180" hflip="1" vflip="1" label="E-T-81" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Name="A0_VGRID" IsBus="false" />
 

@@ -31,7 +31,7 @@ Se o ADC_A9 sair de 450 a 570, usar o nominal 5 V ÷ 1023. AVCC real = 1023 × V
 
 | Pino | Sinal | Circuito (esquemático) | Fórmula: valor real | Volta: V no pino | Faixa no pino | Resolução (1 passo) |
 |---|---|---|---|---|---|---|
-| A0 | VGRID (rede) | divisor 10k/(10k+60k) = 10/70 → buffer U13.2 → média com +5 V (R28/R33 10k): V_A0 = ½ × (5 + 10/70 × Vtrafo) = 2,5 + 5/70 × Vtrafo | **Vtrafo = (V_A0 − Vmeio) × 14** · **Vrede = Vtrafo × N** · **Vrede(rms) = RMS(V_A0 − Vmeio) × 14 × N** (N ≈ 8,9 → × 124,5) | V_A0 = Vmeio + Vrede ÷ (14 × N) | 0 a 5 V (2,5 ± 2,5 V com 311 V pico = 220 V rms) | ~0,61 V de rede |
+| A0 | VGRID (rede) | divisor 10k/(10k+60k) = 10/70 → buffer U13.2 → média com +5 V (R28/R33 10k): V_A0 = ½ × (5 + 10/70 × Vtrafo) = 2,5 + 5/70 × Vtrafo | **Vtrafo = (V_A0 − Vmeio) × 14** · **Vrede = Vtrafo × N** · **Vrede(rms) = RMS(V_A0 − Vmeio) × 14 × N** (trafo 220 V / 15+15 V, VtrAC = meio enrolamento: N = 220 ÷ 15 ≈ 14,67 → × 205,3) | V_A0 = Vmeio + Vrede ÷ (14 × N) | ~1,0 a 4,0 V com 220 V rms (2,5 ± 1,515 V) | ~1,0 V de rede |
 | A1 | IFASE (TC1) | TC 1000:1 → burden R36 470 Ω // trimpot 10k = 448,9 Ω, sobre +2V5BUFF2 | **I(rms) = RMS(V_A1 − V_A8) ÷ 448,9 × 1000** | V_A1 = V_A8 + I × 448,9 ÷ 1000 | 2,5 ± 2,5 V → até 5,57 A pico = **3,9 A rms (satura)** | ~11 mA |
 | A2 | IDIFF (TC2, fuga) | igual ao A1 (R41 470 Ω // trimpot) | **I(mA rms) = RMS(V_A2 − V_A8) ÷ 448,9 × 1 000 000** | igual ao A1 | igual ao A1 | ~11 mA (**ruim para fuga de 30 mA**) |
 | A3 | +14V | divisor R7 100k / R8 10k = 1/11 | **V14 = V_A3 × 11** | V_A3 = V14 ÷ 11 (14 V → 1,27 V, ADC ~260) | 0 a 5 V (até 55 V) | ~54 mV |
@@ -42,8 +42,8 @@ Se o ADC_A9 sair de 450 a 570, usar o nominal 5 V ÷ 1023. AVCC real = 1023 × V
 | A9 | +2V495 (TL431) | referência de 2,495 V | **Vpasso = 2,495 ÷ ADC_A9** | — | 2,495 V (ADC ~510) | — |
 
 **Observações**
-- **A0 — o centro não é o A7:** o meio da senoide é **Vmeio = +5 V ÷ 2** (média com o +5 V pelo R28/R33). O jeito mais preciso: **Vmeio = média do A0 em 1 ciclo** (a média de uma senoide é o centro dela). **CONFIRMAR N** (fator do trafo).
-- **RMS (A0, A1, A2):** RMS(x) = √( soma de x² ÷ n ), com amostras durante 2 ciclos de 60 Hz (33,3 ms), sempre tirando o zero antes de elevar ao quadrado.
+- **A0 — o centro não é o A7:** o meio da senoide é **Vmeio = +5 V ÷ 2** (média com o +5 V pelo R28/R33). O jeito mais preciso: **Vmeio = média do A0 em 1 ciclo** (a média de uma senoide é o centro dela). **CONFIRMAR N** (etiqueta do trafo); a diferença é corrigida na calibração (tela `Cal V`).
+- **RMS (A0, A1, A2):** RMS(x) = √( soma de x² ÷ n ), sempre tirando o zero antes de elevar ao quadrado. No firmware (A0 e A1): 10 ciclos de 60 Hz com 64 amostras cada, 1x por segundo; o zero é a média de cada ciclo.
 - **A1/A2:** **CONFIRMAR** a relação do TC e o ajuste do trimpot; com 1000:1 e 448,9 Ω o TC satura em ~3,9 A rms e cada passo do ADC vale ~11 mA.
 - **A6:** a fórmula só com o ADC vale se o +5 V do R17 for o mesmo AVCC (**CONFIRMAR**). Faixas usadas no firmware: < 70 Ω inválido · < 160 Ω 63 A · < 450 Ω 32 A · < 1000 Ω 20 A · < 2700 Ω 13 A · acima disso fora da norma · V_A6 ≥ Vcc − 0,05 V = sem cabo.
 
@@ -62,7 +62,7 @@ V_A5 = 2,5 + 0,206 × Vcp · ADC = V_A5 ÷ 4,892 mV (Vpasso típico) · faixa ac
 
 Entre as faixas (ex.: A5 entre 4,56 e 4,77 V) o firmware considera F (falha).
 
-No firmware atual, A0, A1 e A2 (rede) ainda não são lidos.
+No firmware atual, A0 (tensão) e A1 (corrente) são lidos e têm calibração pelos botões (telas 4 `Cal V` e 5 `Cal A`, salva na EEPROM). O A2 (fuga) ainda não é lido.
 
 ## Saídas (e entradas digitais) — pino e função
 | Pino | Sinal (esquemático) | Tipo | Função | No firmware atual |
@@ -78,4 +78,4 @@ No firmware atual, A0, A1 e A2 (rede) ainda não são lidos.
 | D45 | LCD V0 | saída PWM | contraste (analogWrite 64) | sim |
 | D47 / D49 | LCD VDD / VSS | saída digital | alimentação do LCD pelo pino (HIGH / LOW) | sim |
 | D51 / D53 | LCD pino 15 / pino 16 | saída digital | backlight (LOW / HIGH, como na Aula 8) | sim |
-| D10 / D9 / D8 | KEY1 / KEY2 / KEY3 (antigo encoder CLK / DT / SW) | entrada (pull-up 10k + 100 nF) | KEY1 troca a tela · KEY2 ALT/FIX (tela 3) · KEY3 LIB/BLQ (tela 1) ou +1 A (tela 3) · apertado = LOW · **CONFIRMAR pinos** | sim |
+| D10 / D9 / D8 | KEY1 / KEY2 / KEY3 (antigo encoder CLK / DT / SW) | entrada (pull-up 10k + 100 nF) | KEY1 troca a tela · KEY2 ALT/FIX (tela 3) · KEY3 LIB/BLQ (tela 1) ou próximo limite (tela 3) · telas 4 e 5 (calibração): KEY2 diminui, KEY3 aumenta, KEY1 salva ao sair · apertado = LOW · **CONFIRMAR pinos** | sim |
